@@ -1,6 +1,6 @@
 # Fusion Project
 
-**Valbrune — La Cloche Fêlée** : RPG tour par tour en pixel art, dans un univers médiéval-fantasy. Les combats se jouent au timing : appuie au moment de l'impact pour renforcer tes coups, pare ou esquive ceux des ennemis.
+**Fusion Project** (nom provisoire) : RPG tour par tour en pixel art, dans un univers médiéval-fantasy. Les combats se jouent au timing : appuie au moment de l'impact pour renforcer tes coups, pare ou esquive ceux des ennemis.
 
 **Jouer dans le navigateur : https://zappagency.github.io/fusion-project/**
 
@@ -31,3 +31,13 @@ En combat : F1 change la difficulté, F2 calibre la latence.
 - Tests : `godot --headless --path . -s addons/gut/gut_cmdln.gd`.
 - Chaque push sur `main` relance les tests et republie la version web (voir `.github/workflows/pages.yml`).
 - Crédits des graphismes : `assets/CREDITS.md`.
+
+## Changer le nom du jeu
+
+Le nom provisoire est « Fusion Project ». Pour mettre le nom définitif :
+
+1. Dans `project.godot`, changer `config/name` (section `[application]`). C'est la seule source : écran titre, titre de la fenêtre et de la page web la lisent.
+2. Mettre à jour le titre en haut de ce README.
+3. Si le dépôt GitHub est renommé, mettre à jour le lien « Jouer dans le navigateur » ci-dessus (l'adresse GitHub Pages suit le nom du dépôt).
+
+Attention : sur ordinateur, Godot range les sauvegardes et réglages dans un dossier qui porte ce nom (`~/Library/Application Support/Godot/app_userdata/<nom>` sur Mac). Après un renommage, les anciennes sauvegardes ne sont plus vues : déplacer ce dossier pour les garder.
