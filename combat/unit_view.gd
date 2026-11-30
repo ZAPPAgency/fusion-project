@@ -125,7 +125,8 @@ func impact_lead_ms(anim: StringName) -> float:
 	if not has_anim(anim):
 		return 0.0
 	var impact_frames: Dictionary = _sprite.sprite_frames.get_meta("impact_frames", {})
-	return anim_seconds(anim, impact_frames.get(String(anim), 0)) * 1000.0
+	# Arrondi à la ms (les durées d'images en sont) : évite 500.00001 ms au lieu de 500.
+	return roundf(anim_seconds(anim, impact_frames.get(String(anim), 0)) * 1000.0)
 
 
 ## Durée (s) des `count` premières images d'une animation (toutes si count < 0),
