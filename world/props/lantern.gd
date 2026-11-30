@@ -80,6 +80,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_body(self)
+
+
+## Dessin de l'objet sur `canvas` (lui-même, ou son reflet : voir Reflection).
+func draw_body(canvas: CanvasItem) -> void:
 	var source := Rect2(Vector2(_frame * FRAME.x, 0), FRAME)
-	draw_texture_rect_region(SHEET, Rect2(-ORIGIN, FRAME), source)
-	draw_texture_rect_region(GLOW, Rect2(-ORIGIN, FRAME), source, GLOW_COLOR)
+	canvas.draw_texture_rect_region(SHEET, Rect2(-ORIGIN, FRAME), source)
+	canvas.draw_texture_rect_region(GLOW, Rect2(-ORIGIN, FRAME), source, GLOW_COLOR)

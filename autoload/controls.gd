@@ -17,6 +17,7 @@ const KEYS := {
 	"switch_leader": [KEY_R],
 	"fullscreen": [KEY_F11],
 	"graphics_quality": [KEY_F3],
+	"weather": [KEY_F4],
 }
 
 const PAD_BUTTONS := {

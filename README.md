@@ -16,6 +16,8 @@
 | Menu | Tab | Start |
 | Changer de héros sur la carte | R | Y |
 | Plein écran | F11 (Ctrl+Cmd+F sur Mac) | — |
+| Effets du décor (qualité) | F3 | — |
+| Lancer / arrêter la pluie | F4 | — |
 
 En combat : F1 change la difficulté, F2 calibre la latence.
 
@@ -63,6 +65,14 @@ Source : `assets/tilesets/valbrune_tiles.aseprite`, décrit par `valbrune_tiles.
 - Ligne 6 : les 8 pièces d'ombre de contact, posées au pied des murs et le long des berges.
 
 `tools/export_aseprite.sh` compose toutes les tiles de bord à partir de ces pièces, puis reconstruit `valbrune_tiles.tres`. Retoucher l'herbe ou une pièce suffit : toutes les transitions suivent. Les règles (quel terrain déborde sur lequel, quelles colonnes bloquent le passage) sont dans le `.json`. Les cartes elles-mêmes ne changent pas : variantes, bords et ombres sont posés au chargement (`world/ground_dressing.gd`), sans toucher aux collisions.
+
+### Eau, pluie et reflets
+
+- Météo : `autoload/weather.gd`. Dehors (village, forêt), des averses viennent et repartent toutes seules (durées en haut du fichier) ; sous la pluie le sol se mouille et les flaques grossissent, puis sèchent. F4 force la pluie. La pluie continue en combat.
+- Eau : `fx/shaders/water.gdshader`, posé sur les tiles d'eau par `tools/build_tileset.gd` (vagues, paillettes de lune, ronds de pluie ; la lumière des lanternes suit les vagues).
+- Flaques et sol mouillé : `fx/shaders/puddles.gdshader`. Les flaques se forment sur les terrains `puddles` du `.json` du tileset (terre, chemins, dalles), jamais à l'intérieur.
+- Reflets : `fx/reflection.gd`. Le joueur, les ennemis et les objets proches d'une eau ou d'un sol à flaques s'y reflètent, retournés et ondulants. Un objet dessiné en code doit avoir `draw_body(canvas)` pour avoir un reflet.
+- Ce qui est commun aux trois shaders (masque eau / flaques de la carte, forme des flaques, ronds de pluie) est dans `fx/shaders/surface.gdshaderinc`.
 
 La brume (`fx/shaders/mist.gdshader`) et les effets d'écran (flou de profondeur et voile de distance, `fx/shaders/hd2d_screen.gdshader`) se règlent par lieu dans `Atmosphere.PRESETS` (`fx/atmosphere.gd`).
 

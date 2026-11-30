@@ -6,6 +6,7 @@ shader_type canvas_item;
 // Le flou prend `samples` points sur un disque (angle d'or) ; rien n'est calculé dans la bande nette.
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
+global uniform float weather_rain;  // sous la pluie : voile plus dense, couleurs plus ternes
 
 uniform float blur_top = 2.0;  // rayon du flou tout en haut, en pixels du jeu
 uniform float blur_bottom = 1.2;  // rayon du flou tout en bas
@@ -43,8 +44,9 @@ void fragment() {
 		color = sum / count;
 	}
 
-	if (haze > 0.0) {
-		float amount = smoothstep(haze_height, 0.0, uv.y) * haze;
+	float rain_veil = weather_rain * 0.14;
+	if (haze > 0.0 || rain_veil > 0.0) {
+		float amount = smoothstep(haze_height, 0.0, uv.y) * haze + rain_veil;
 		float gray = dot(color, vec3(0.299, 0.587, 0.114));
 		color = mix(color, vec3(gray), amount * desaturate);
 		color = mix(color, haze_color.rgb, amount);

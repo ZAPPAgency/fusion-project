@@ -6,7 +6,9 @@ extends Node2D
 ## - ombres de nuages qui passent et rayons de lune en biais (au-dessus de tout) ;
 ## - particules : feuilles portées par le vent, lucioles, poussière, reflets de lune sur l'eau ;
 ## - effets d'écran : flou « tilt-shift » en haut et en bas, voile de distance en haut
-##   (fx/shaders/hd2d_screen.gdshader), sur l'image du monde seulement (pas l'interface).
+##   (fx/shaders/hd2d_screen.gdshader), sur l'image du monde seulement (pas l'interface) ;
+## - dehors : pluie (fx/rain.gd) et flaques / sol mouillé (fx/shaders/puddles.gdshader),
+##   selon la météo (autoload Weather).
 ##
 ## Pour rester léger (navigateur, petites machines) :
 ## - brume, ombres et rayons = un seul shader par calque, sans texture, calculé seulement
@@ -22,13 +24,13 @@ const MAX_PARTICLES := 70  ## Plafond par effet, même sur une grande carte
 
 ## Réglages de chaque lieu. Densités par écran (les particules suivent la taille de la carte).
 const PRESETS := {
-	Preset.VILLAGE: {"mist": 0.16, "front_mist": 0.09, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.0,
+	Preset.VILLAGE: {"outdoor": true, "mist": 0.16, "front_mist": 0.09, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.0,
 		"leaves": 8, "leaf_colors": [Color("7a5a2a"), Color("4f6a33")], "dust": 0, "sparkles": true,
 		"blur": Vector2(1.6, 1.0), "haze": 0.2, "haze_color": Color(0.32, 0.36, 0.48)},
-	Preset.FOREST: {"mist": 0.2, "front_mist": 0.08, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
+	Preset.FOREST: {"outdoor": true, "mist": 0.2, "front_mist": 0.08, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
 		"leaves": 14, "leaf_colors": [Color("2f4a2a"), Color("5a4424")], "dust": 0, "sparkles": true,
 		"blur": Vector2(1.7, 1.1), "haze": 0.18, "haze_color": Color(0.22, 0.28, 0.42)},
-	Preset.CHAPEL: {"mist": 0.14, "front_mist": 0.07, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
+	Preset.CHAPEL: {"outdoor": false, "mist": 0.14, "front_mist": 0.07, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
 		"leaves": 0, "leaf_colors": [], "dust": 18, "sparkles": false,
 		"blur": Vector2(1.2, 0.8), "haze": 0.14, "haze_color": Color(0.3, 0.24, 0.42)},
 }
@@ -63,6 +65,11 @@ func _build() -> void:
 	_screen_material = null
 	var config: Dictionary = PRESETS[preset]
 	var screens := area.get_area() / SCREEN_AREA
+	if config.outdoor:
+		var rain := Rain.new()
+		add_child(rain)
+		if Settings.quality >= Settings.Quality.MEDIUM:
+			_add_puddles()
 	if Settings.quality >= Settings.Quality.MEDIUM:
 		_add_ground_mist(config)
 		_add_front_mist(config)
@@ -120,6 +127,19 @@ func _add_ground_mist(config: Dictionary) -> void:
 		var params := mist_detail()
 		params.merge({"mist_density": config.mist, "mist_color": config.mist_color, "mist_scale": Vector2(240, 100)})
 		_mist_layer(params)
+
+
+## Flaques juste au-dessus du sol (sous les reflets et les bords), et sol mouillé par-dessus
+## les bords (l'herbe qui déborde sur les chemins se mouille aussi).
+func _add_puddles() -> void:
+	for mode_and_z in [[1, -3], [2, -1]]:
+		var layer := ShaderRect.new(area)
+		var shader_material := ShaderMaterial.new()
+		shader_material.shader = preload("res://fx/shaders/puddles.gdshader")
+		shader_material.set_shader_parameter("layer_mode", mode_and_z[0])
+		layer.material = shader_material
+		layer.z_index = mode_and_z[1]
+		add_child(layer)
 
 
 ## Lambeaux de brume devant les personnages (sous le ciel) : fins, étirés, plus rapides.

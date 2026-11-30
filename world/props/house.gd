@@ -99,7 +99,12 @@ func _load_textures() -> void:
 
 
 func _draw() -> void:
+	draw_body(self)
+
+
+## Dessin de l'objet sur `canvas` (lui-même, ou son reflet : voir Reflection).
+func draw_body(canvas: CanvasItem) -> void:
 	if _texture == null:
 		return
-	draw_texture(_texture, -ORIGIN)
-	draw_texture(_glow, -ORIGIN, GLOW_COLOR)
+	canvas.draw_texture(_texture, -ORIGIN)
+	canvas.draw_texture(_glow, -ORIGIN, GLOW_COLOR)

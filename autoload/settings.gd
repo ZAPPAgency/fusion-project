@@ -69,7 +69,7 @@ func _input(event: InputEvent) -> void:
 		save_settings()
 	elif event.is_action_pressed("graphics_quality"):
 		cycle_quality()
-		_show_toast(tr("QUALITY_LABEL").format({"name": quality_name()}))
+		show_toast(tr("QUALITY_LABEL").format({"name": quality_name()}))
 
 
 func quality_name() -> String:
@@ -88,7 +88,8 @@ func particles(amount: int) -> int:
 
 
 ## Petit message en bas de l'écran (ex. après F3), qui s'efface tout seul.
-func _show_toast(text: String) -> void:
+## Petit message en bas de l'écran, qui s'efface tout seul (F3, F4...).
+func show_toast(text: String) -> void:
 	if _toast:
 		_toast.queue_free()
 	_toast = CanvasLayer.new()

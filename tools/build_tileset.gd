@@ -4,7 +4,8 @@ extends SceneTree
 ## Pour chaque assets/tilesets/<nom>.json qui a son <nom>.png (voir tools/aseprite/export_tileset.lua) :
 ##   - texture = CanvasTexture : couleurs <nom>.png + relief <nom>_n.png (les lumières accrochent le relief) ;
 ##   - tiles des cartes (ligne 0) et leurs variantes (lignes 1 à variant_rows), collision pleine
-##     pour les colonnes `solid` (eau, murs) ;
+##     pour les colonnes `solid` (eau, murs), shader d'eau (fx/shaders/water.gdshader) pour les
+##     terrains `water` ;
 ##   - tiles de bord composées (46 par jeu de edge_sets, voir GroundDressing) ;
 ##   - écrit assets/tilesets/<nom>.tres.
 ##
@@ -41,16 +42,24 @@ func _build(base: String) -> void:
 	source.texture_region_size = Vector2i(size, size)
 	tile_set.add_source(source, 0)
 
+	var water_columns := []
+	for terrain: String in config.get("water", []):
+		water_columns.append_array(config.terrains[terrain])
+	var water_material := ShaderMaterial.new()
+	water_material.shader = load("res://fx/shaders/water.gdshader")
+
 	var half := size / 2.0
 	var square := PackedVector2Array([Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)])
 	for row in int(config.variant_rows) + 1:
 		for column in columns:
 			var coords := Vector2i(column, row)
 			source.create_tile(coords)
+			var data := source.get_tile_data(coords, 0)
 			if (config.solid as Array).has(float(column)):
-				var data := source.get_tile_data(coords, 0)
 				data.add_collision_polygon(0)
 				data.set_collision_polygon_points(0, 0, square)
+			if water_columns.has(float(column)):
+				data.material = water_material
 
 	var edge_count := GroundDressing.edge_masks().size()
 	for set_index in config.edge_sets.size():

@@ -1,9 +1,11 @@
 {
-	"_doc": "Config de valbrune_tiles.aseprite. Lu par tools/aseprite/export_tileset.lua, tools/build_tileset.gd et world/ground_dressing.gd. Colonnes de la ligne 0 = tiles posées dans les cartes ; lignes 1 à variant_rows = variantes de la même colonne ; edge_sets = bords composés à l'export (texture = colonne dont on prend la texture, -1 = ombre noire) ; edge_rules = sur quelles cases (on) poser un bord quand un voisin est d'un terrain de from.",
+	"_doc": "Config de valbrune_tiles.aseprite. Lu par tools/aseprite/export_tileset.lua, tools/build_tileset.gd et world/ground_dressing.gd. Colonnes de la ligne 0 = tiles posées dans les cartes ; lignes 1 à variant_rows = variantes de la même colonne ; edge_sets = bords composés à l'export (texture = colonne dont on prend la texture, -1 = ombre noire) ; edge_rules = sur quelles cases (on) poser un bord quand un voisin est d'un terrain de from ; water = terrains d'eau (shader d'eau, reflets), puddles = terrains où des flaques se forment sous la pluie (dehors).",
 	"tile_size": 32,
 	"columns": 12,
 	"variant_rows": 3,
 	"solid": [8, 9],
+	"water": ["eau"],
+	"puddles": ["terre", "chemin", "dalles"],
 	"terrains": {
 		"herbe": [0, 1, 2],
 		"sous_bois": [3, 4],

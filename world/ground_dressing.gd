@@ -4,7 +4,8 @@ extends RefCounted
 ## - variantes : chaque case prend une des variantes de sa tile (lignes 1 à variant_rows de l'atlas),
 ##   choisie d'après sa position (toujours la même) ; les variantes ont les mêmes collisions ;
 ## - bords : l'herbe déborde sur la terre et l'eau, le sous-bois sur le chemin et l'eau ;
-## - ombres de contact : au pied des murs, le long des berges.
+## - ombres de contact : au pied des murs, le long des berges ;
+## - masque des surfaces (eau, sol à flaques) pour les shaders d'eau, de flaques et de reflets.
 ## Tout est décrit dans le fichier .json du tileset (voir assets/tilesets/valbrune_tiles.json) ;
 ## les tiles de bord sont composées par tools/aseprite/export_tileset.lua.
 
@@ -15,6 +16,9 @@ const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0,
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
 ## Lignes de l'atlas réservées à chaque jeu de bords (46 tiles, 12 par ligne).
 const ROWS_PER_EDGE_SET := 4
+## Ordre d'affichage : sol, flaques (Atmosphere), reflets (Reflection), bords, puis le reste à 0.
+const GROUND_Z := -4
+const EDGES_Z := -1
 
 
 ## Les combinaisons de bords qui ont une tile, dans l'ordre de l'atlas : un coin ne compte que
@@ -114,6 +118,7 @@ static func dress(ground: TileMapLayer) -> Array[TileMapLayer]:
 		layer.name = "Bords_%s" % edge_set.name
 		layer.tile_set = ground.tile_set
 		layer.collision_enabled = false
+		layer.z_index = EDGES_Z
 		layer.navigation_enabled = false
 		var first_row: int = int(config.first_edge_row) + set_index * ROWS_PER_EDGE_SET
 		for cell: Vector2i in cell_masks:
@@ -124,6 +129,52 @@ static func dress(ground: TileMapLayer) -> Array[TileMapLayer]:
 		ground.get_parent().move_child(layer, index)
 		layers.append(layer)
 	return layers
+
+
+## Publie le masque des surfaces pour les shaders (paramètres globaux surface_mask et
+## surface_mask_rect, voir fx/shaders/surface.gdshaderinc) : un pixel par case, rouge = eau,
+## vert = sol où des flaques se forment (seulement dehors).
+static func publish_surface_mask(ground: TileMapLayer, outdoor: bool) -> void:
+	var image := surface_mask(ground, outdoor)
+	var tile_size := Vector2(ground.tile_set.tile_size)
+	var used := ground.get_used_rect()
+	RenderingServer.global_shader_parameter_set(&"surface_mask", ImageTexture.create_from_image(image))
+	RenderingServer.global_shader_parameter_set(&"surface_mask_rect",
+		Vector4(used.position.x * tile_size.x, used.position.y * tile_size.y, used.size.x * tile_size.x, used.size.y * tile_size.y))
+
+
+static func surface_mask(ground: TileMapLayer, outdoor: bool) -> Image:
+	var config := config_for(ground.tile_set)
+	var used := ground.get_used_rect()
+	var image := Image.create(maxi(used.size.x, 1), maxi(used.size.y, 1), false, Image.FORMAT_RGBA8)
+	if config.is_empty():
+		return image
+	var water: Array = config.get("water", [])
+	var puddles: Array = config.get("puddles", []) if outdoor else []
+	for cell in ground.get_used_cells():
+		var terrain := terrain_at(ground, cell, config)
+		var r := 1.0 if water.has(terrain) else 0.0
+		var g := 1.0 if puddles.has(terrain) else 0.0
+		image.set_pixelv(cell - used.position, Color(r, g, 0.0, 1.0))
+	return image
+
+
+## Vrai s'il y a de l'eau (ou, dehors, un sol à flaques) juste sous `foot` : là où le reflet
+## d'un objet posé en `foot` pourrait tomber (sur `depth` pixels vers le bas).
+static func has_surface_below(ground: TileMapLayer, foot: Vector2, depth: float, outdoor: bool) -> bool:
+	var config := config_for(ground.tile_set)
+	if config.is_empty():
+		return false
+	var surfaces: Array = config.get("water", []).duplicate()
+	if outdoor:
+		surfaces.append_array(config.get("puddles", []))
+	var from := ground.local_to_map(ground.to_local(foot + Vector2(-24, 0)))
+	var to := ground.local_to_map(ground.to_local(foot + Vector2(24, depth)))
+	for y in range(from.y, to.y + 1):
+		for x in range(from.x, to.x + 1):
+			if surfaces.has(terrain_at(ground, Vector2i(x, y), config)):
+				return true
+	return false
 
 
 ## Masque de bords de chaque case concernée par les règles du jeu `set_name`.

@@ -24,6 +24,7 @@ AudioManager="*res://autoload/audio_manager.gd"
 SceneRouter="*res://autoload/scene_router.gd"
 Dialogue="*res://ui/dialogue_box.gd"
 Tutorial="*res://autoload/tutorial.gd"
+Weather="*res://autoload/weather.gd"
 
 [display]
 
@@ -46,3 +47,22 @@ locale/fallback="fr"
 
 textures/canvas_textures/default_texture_filter=0
 viewport/hdr_2d=true
+
+[shader_globals]
+
+weather_rain={
+"type": "float",
+"value": 0.0
+}
+weather_wetness={
+"type": "float",
+"value": 0.0
+}
+surface_mask={
+"type": "sampler2D",
+"value": ""
+}
+surface_mask_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 32, 32)
+}

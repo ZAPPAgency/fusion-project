@@ -22,15 +22,20 @@ extends Node2D
 func _ready() -> void:
 	GameState.current_map = scene_file_path
 	FxLibrary.add_night_ambience(self, ambience)
+	_ground.z_index = GroundDressing.GROUND_Z
 	var ground_top: Node = _ground
 	for layer in GroundDressing.dress(_ground):
 		ground_top = layer
+	var outdoor: bool = Atmosphere.PRESETS[atmosphere].outdoor
+	Weather.outdoor = outdoor
+	GroundDressing.publish_surface_mask(_ground, outdoor)
 	var look := _add_atmosphere(ground_top)
 
 	var player := Player.new()
 	player.position = _start_position()
 	_objects.add_child(player)
 	look.focus_node = player
+	_add_reflections(outdoor)
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
 	player.set_camera_limits(Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size))
@@ -128,6 +133,15 @@ func _show_first_tip() -> void:
 	await get_tree().create_timer(1.6).timeout
 	if is_inside_tree() and not Dialogue.is_open() and not get_tree().paused:
 		Tutorial.show_tip(&"map")
+
+
+## Reflets dans l'eau et les flaques : le joueur et les ennemis (ils bougent), et les objets
+## qui ont de l'eau ou un sol à flaques juste sous eux (les autres n'en auraient jamais).
+func _add_reflections(outdoor: bool) -> void:
+	for child in _objects.get_children():
+		if child is Player or child is MapEnemy \
+				or GroundDressing.has_surface_below(_ground, child.global_position, Reflection.REFLECT_DEPTH, outdoor):
+			Reflection.attach(child)
 
 
 ## Ambiance du lieu, placée juste après le sol et ses bords : la brume passe sous les personnages.

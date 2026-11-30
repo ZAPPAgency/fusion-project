@@ -104,3 +104,21 @@ func test_grass_fringes_the_pond_and_the_path() -> void:
 	assert_ne(fringe.get_cell_source_id(Vector2i(0, 0)), -1)
 	# Le pré lui-même n'a pas de bord.
 	assert_eq(fringe.get_cell_source_id(Vector2i(0, 4)), -1)
+
+
+func test_surface_mask_marks_water_and_puddle_ground() -> void:
+	_paint_pond()
+	var mask := GroundDressing.surface_mask(_ground, true)
+	assert_eq(mask.get_size(), Vector2i(6, 6))
+	assert_eq(mask.get_pixel(2, 2).r, 1.0, "eau")
+	assert_eq(mask.get_pixel(0, 0).g, 1.0, "chemin de terre : flaques possibles")
+	assert_eq(mask.get_pixel(0, 4).g, 0.0, "pas de flaques dans l'herbe")
+	assert_eq(GroundDressing.surface_mask(_ground, false).get_pixel(0, 0).g, 0.0, "pas de flaques à l'intérieur")
+
+
+func test_only_objects_above_a_surface_get_a_reflection_check() -> void:
+	_paint_pond()
+	var above_pond := _ground.to_global(_ground.map_to_local(Vector2i(2, 1)))
+	var far_from_all := _ground.to_global(_ground.map_to_local(Vector2i(5, 4))) + Vector2(0, 40)
+	assert_true(GroundDressing.has_surface_below(_ground, above_pond, Reflection.REFLECT_DEPTH, false))
+	assert_false(GroundDressing.has_surface_below(_ground, far_from_all, 20.0, true))

@@ -4,7 +4,8 @@ extends Node2D
 ##
 ## Du fond vers l'avant : ciel (étoiles qui scintillent, lune, nuages qui passent devant elle
 ## et baissent sa lumière, étoile filante), sapins lointains, banc de brume, sapins proches,
-## brume, rayons de lune, sol (brume basse, lucioles, feuilles, cendres).
+## brume, rayons de lune, sol (brume basse, lucioles, feuilles, cendres). S'il pleut sur la
+## carte (autoload Weather), la pluie continue ici, et le sol mouillé se couvre de flaques.
 ## Les couches lointaines bougent moins quand la caméra bouge (parallaxe) : effet de profondeur.
 ##
 ## Léger pour les petites machines : les formes sont dessinées une seule fois ; le mouvement
@@ -45,6 +46,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	z_index = -10
+	Weather.outdoor = true  # le combat a lieu dans la forêt, même lancé depuis l'intérieur
 	_rng.randomize()
 	Settings.quality_changed.connect(_build)
 	_build()
@@ -79,6 +81,7 @@ func _build() -> void:
 
 	_ground = _layer(_draw_ground)
 	if shaders:
+		_add_puddles(Rect2(AREA.position.x, HORIZON + 6, AREA.size.x, AREA.end.y - HORIZON - 6))
 		_mist_band(_ground, Rect2(AREA.position.x, HORIZON + 30, AREA.size.x, 150), 0.17, Vector2(160, 40), Vector2(9, 0))
 	else:
 		_ground.add_child(_flat_rect(Rect2(AREA.position.x, HORIZON, AREA.size.x, 14), FOG))
@@ -86,6 +89,10 @@ func _build() -> void:
 	_ground.add_child(_make_ash())
 	_ground.add_child(_make_fireflies())
 	_ground.add_child(_make_leaves())
+	var rain := Rain.new()  # devant les combattants (z relatif : -10 + 60)
+	rain.follow_camera = false
+	rain.position = CENTER
+	add_child(rain)
 
 
 func _process(delta: float) -> void:
@@ -270,6 +277,17 @@ func _make_rays(strength: float) -> Node2D:
 	rays.material = _rays_material
 	add_child(rays)
 	return rays
+
+
+## Flaques sur tout le sol de la clairière quand il a plu (fx/shaders/puddles.gdshader, sans masque).
+func _add_puddles(rect: Rect2) -> void:
+	var puddles := Painted.new(func(canvas: CanvasItem) -> void: canvas.draw_rect(Rect2(Vector2.ZERO, rect.size), Color.WHITE))
+	puddles.position = rect.position
+	var shader_material := ShaderMaterial.new()
+	shader_material.shader = preload("res://fx/shaders/puddles.gdshader")
+	shader_material.set_shader_parameter("use_mask", false)
+	puddles.material = shader_material
+	_ground.add_child(puddles)
 
 
 ## Bande de brume qui dérive (shader), fondue en haut et en bas.

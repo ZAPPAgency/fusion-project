@@ -32,8 +32,13 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	draw_body(self)
+
+
+## Dessin de l'objet sur `canvas` (lui-même, ou son reflet : voir Reflection).
+func draw_body(canvas: CanvasItem) -> void:
 	var sheet: Texture2D = SHEET_DARK if dark else SHEET
-	draw_texture_rect_region(sheet, Rect2(-ORIGIN, FRAME), Rect2(Vector2(frame_for(height) * FRAME.x, 0), FRAME))
+	canvas.draw_texture_rect_region(sheet, Rect2(-ORIGIN, FRAME), Rect2(Vector2(frame_for(height) * FRAME.x, 0), FRAME))
 
 
 ## Image de sapin.aseprite dont la hauteur est la plus proche de `tree_height`.

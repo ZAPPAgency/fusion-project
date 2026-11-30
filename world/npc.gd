@@ -39,23 +39,27 @@ func interact(_player: Node2D) -> void:
 		await forge.closed
 
 
-## Villageois en pixels : ombre, robe, ceinture, tête, cheveux.
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO)
-	_ellipse(Vector2(0, 0), Vector2(9, 3), Color(0, 0, 0, 0.35))
-	draw_colored_polygon(PackedVector2Array([Vector2(-7, 0), Vector2(7, 0), Vector2(5, -20), Vector2(-5, -20)]), robe_color)
-	draw_rect(Rect2(-5, -12, 10, 2), robe_color.darkened(0.4))
-	draw_rect(Rect2(-4, -28, 8, 8), Color("e0b48c"))
-	draw_rect(Rect2(-5, -30, 10, 4), hair_color)
-	draw_rect(Rect2(-5, -27, 2, 6), hair_color)
-	draw_rect(Rect2(3, -27, 2, 6), hair_color)
-	draw_rect(Rect2(-2, -25, 1, 1), Color.BLACK)
-	draw_rect(Rect2(1, -25, 1, 1), Color.BLACK)
+	draw_body(self)
 
 
-func _ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
+## Villageois en pixels : ombre, robe, ceinture, tête, cheveux.
+## Dessiné sur `canvas` : l'objet lui-même, ou son reflet (voir Reflection).
+func draw_body(canvas: CanvasItem) -> void:
+	_ellipse(canvas, Vector2(0, 0), Vector2(9, 3), Color(0, 0, 0, 0.35))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-7, 0), Vector2(7, 0), Vector2(5, -20), Vector2(-5, -20)]), robe_color)
+	canvas.draw_rect(Rect2(-5, -12, 10, 2), robe_color.darkened(0.4))
+	canvas.draw_rect(Rect2(-4, -28, 8, 8), Color("e0b48c"))
+	canvas.draw_rect(Rect2(-5, -30, 10, 4), hair_color)
+	canvas.draw_rect(Rect2(-5, -27, 2, 6), hair_color)
+	canvas.draw_rect(Rect2(3, -27, 2, 6), hair_color)
+	canvas.draw_rect(Rect2(-2, -25, 1, 1), Color.BLACK)
+	canvas.draw_rect(Rect2(1, -25, 1, 1), Color.BLACK)
+
+
+func _ellipse(canvas: CanvasItem, center: Vector2, radius: Vector2, color: Color) -> void:
 	var points := PackedVector2Array()
 	for i in 16:
 		var angle := TAU * i / 16.0
 		points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
-	draw_colored_polygon(points, color)
+	canvas.draw_colored_polygon(points, color)

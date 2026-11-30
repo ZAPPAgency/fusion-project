@@ -35,24 +35,29 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-24, -2, 50, 4), Color(0, 0, 0, 0.3))
+	draw_body(self)
+
+
+## Dessin de l'objet sur `canvas` (lui-même, ou son reflet : voir Reflection).
+func draw_body(canvas: CanvasItem) -> void:
+	canvas.draw_rect(Rect2(-24, -2, 50, 4), Color(0, 0, 0, 0.3))
 	# Fourneau en pierre avec sa bouche de braises (> 1 : brille avec le glow).
 	var stone := Color("4a4440")
-	draw_rect(Rect2(-24, -30, 28, 30), stone)
-	draw_rect(Rect2(-24, -30, 28, 3), stone.lightened(0.15))
+	canvas.draw_rect(Rect2(-24, -30, 28, 30), stone)
+	canvas.draw_rect(Rect2(-24, -30, 28, 3), stone.lightened(0.15))
 	for row in 3:
-		draw_rect(Rect2(-24, -21 + row * 8, 28, 1), stone.darkened(0.3))
-	draw_rect(Rect2(-20, -38, 8, 8), stone.darkened(0.15))  # cheminée
-	draw_rect(Rect2(-18, -16, 16, 12), Color(0.12, 0.05, 0.03))
-	draw_rect(Rect2(-17, -10, 14, 5), Color(3.2, 1.4, 0.35))
-	draw_rect(Rect2(-15, -13, 10, 3), Color(2.2, 0.8, 0.2))
+		canvas.draw_rect(Rect2(-24, -21 + row * 8, 28, 1), stone.darkened(0.3))
+	canvas.draw_rect(Rect2(-20, -38, 8, 8), stone.darkened(0.15))  # cheminée
+	canvas.draw_rect(Rect2(-18, -16, 16, 12), Color(0.12, 0.05, 0.03))
+	canvas.draw_rect(Rect2(-17, -10, 14, 5), Color(3.2, 1.4, 0.35))
+	canvas.draw_rect(Rect2(-15, -13, 10, 3), Color(2.2, 0.8, 0.2))
 	# Enclume.
 	var iron := Color("3c3f46")
-	draw_rect(Rect2(12, -6, 8, 6), iron.darkened(0.3))
-	draw_rect(Rect2(14, -10, 4, 4), iron)
-	draw_rect(Rect2(8, -14, 18, 4), iron.lightened(0.1))
-	draw_rect(Rect2(6, -14, 4, 2), iron.lightened(0.1))
-	draw_rect(Rect2(8, -14, 18, 1), iron.lightened(0.4))
+	canvas.draw_rect(Rect2(12, -6, 8, 6), iron.darkened(0.3))
+	canvas.draw_rect(Rect2(14, -10, 4, 4), iron)
+	canvas.draw_rect(Rect2(8, -14, 18, 4), iron.lightened(0.1))
+	canvas.draw_rect(Rect2(6, -14, 4, 2), iron.lightened(0.1))
+	canvas.draw_rect(Rect2(8, -14, 18, 1), iron.lightened(0.4))
 
 
 func _embers() -> CPUParticles2D:
