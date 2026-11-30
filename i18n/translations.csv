@@ -243,6 +243,7 @@ QUALITY_HIGH,hauts,high
 QUALITY_LABEL,Effets du décor : {name} [F3],Scenery effects: {name} [F3]
 WEATHER_RAIN,Il se met à pleuvoir [F4],It starts to rain [F4]
 WEATHER_CLEAR,La pluie cesse [F4],The rain stops [F4]
+TIME_LABEL,Il est {hour} [F5],It is {hour} [F5]
 KEY_ARROWS,flèches,arrows
 ACTION_CONFIRM,Valider / parler,Confirm / talk
 ACTION_MENU,Menu,Menu

@@ -7,6 +7,7 @@ shader_type canvas_item;
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
 global uniform float weather_rain;  // sous la pluie : voile plus dense, couleurs plus ternes
+global uniform float daylight;  // le jour, le voile de distance est bleu clair
 
 uniform float blur_top = 2.0;  // rayon du flou tout en haut, en pixels du jeu
 uniform float blur_bottom = 1.2;  // rayon du flou tout en bas
@@ -46,10 +47,10 @@ void fragment() {
 
 	float rain_veil = weather_rain * 0.14;
 	if (haze > 0.0 || rain_veil > 0.0) {
-		float amount = smoothstep(haze_height, 0.0, uv.y) * haze + rain_veil;
+		float amount = smoothstep(haze_height, 0.0, uv.y) * haze * (1.0 - daylight * 0.5) + rain_veil;
 		float gray = dot(color, vec3(0.299, 0.587, 0.114));
 		color = mix(color, vec3(gray), amount * desaturate);
-		color = mix(color, haze_color.rgb, amount);
+		color = mix(color, mix(haze_color.rgb, vec3(0.7, 0.78, 0.88), daylight), amount);
 	}
 	COLOR = vec4(color, 1.0);
 }

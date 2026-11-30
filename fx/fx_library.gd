@@ -95,8 +95,9 @@ static func burst(parent: Node, at: Vector2, preset: StringName, direction := Ve
 		flash_light(parent, at, config.light, 0.8 * scale_factor, 0.7 * scale_factor, 0.25)
 
 
-## Ambiance de nuit d'une scène : glow (ce qui dépasse 1 rayonne) + teinte générale.
-static func add_night_ambience(parent: Node, tint_color: Color) -> void:
+## Ambiance d'une scène : glow (ce qui dépasse 1 rayonne) + teinte générale qui suit l'heure
+## (`tint_color` = teinte de nuit du lieu, voir DayTint et DayCycle).
+static func add_night_ambience(parent: Node, tint_color: Color, indoor := false) -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
 	environment.glow_enabled = true
@@ -109,9 +110,11 @@ static func add_night_ambience(parent: Node, tint_color: Color) -> void:
 	world_environment.environment = environment
 	parent.add_child(world_environment)
 
-	var night := CanvasModulate.new()
-	night.color = tint_color
-	parent.add_child(night)
+	var tint := DayTint.new()
+	tint.night_color = tint_color
+	tint.indoor = indoor
+	tint.color = DayCycle.tint(tint_color, indoor)
+	parent.add_child(tint)
 
 
 ## Coupe ou rétablit le glow de la scène (sinon les lumières « bavent » à travers les menus).

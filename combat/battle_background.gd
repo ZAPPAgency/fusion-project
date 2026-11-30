@@ -17,6 +17,11 @@ const CENTER := Vector2(320, 180)  ## Centre de l'écran quand la caméra est au
 const HORIZON := 150.0
 const SKY_TOP := Color("080a16")
 const SKY_BOTTOM := Color("232a45")
+const DAY_SKY_TOP := Color("3d6aa8")
+const DAY_SKY_BOTTOM := Color("a8c4dc")
+const GOLDEN_SKY_TOP := Color("3a3a6a")
+const GOLDEN_SKY_BOTTOM := Color("e8a070")
+const SUN := Color(2.0, 1.75, 1.2)  # > 1 : le soleil brille avec le glow
 const MOON_POSITION := Vector2(520, 62)
 const MOON := Color(1.7, 1.65, 1.5)  # > 1 : la lune brille avec le glow
 const FAR_TREES := Color("1a2236")
@@ -26,6 +31,15 @@ const GROUND_BOTTOM := Color("171c16")
 const FOG := Color(0.6, 0.65, 0.8, 0.10)
 const CLOUD := Color("252b44")
 const CLOUD_RIM := Color("59628a")  # bord éclairé par la lune
+## Les mêmes en plein jour (voir _tod) : arbres verts, sol d'herbe, nuages blancs.
+const DAY_COLORS := {
+	FAR_TREES: Color("4a6a68"),
+	MID_TREES: Color("2c4a36"),
+	GROUND_TOP: Color("4f6e3a"),
+	GROUND_BOTTOM: Color("2c4224"),
+	CLOUD: Color("c9d3e2"),
+	CLOUD_RIM: Color("f4f6fa"),
+}
 ## Part du mouvement de la caméra suivie par chaque couche (1 = comme le sol).
 const SKY_DEPTH := 0.15
 const FAR_DEPTH := 0.45
@@ -39,6 +53,8 @@ var _ground: Node2D
 var _clouds: Array[Node2D] = []
 var _rays_material: ShaderMaterial
 var _halo: Sprite2D
+var _stars: Node2D
+var _drawn_hour := -1.0  ## Heure du dernier dessin du ciel (redessiné quand l'heure avance)
 var _fx: BattleFx  ## Pour baisser la lumière de la lune quand un nuage passe
 var _shooting_timer := 4.0
 var _rng := RandomNumberGenerator.new()
@@ -61,7 +77,8 @@ func _build() -> void:
 	var shaders := Settings.quality >= Settings.Quality.MEDIUM
 
 	_sky = _layer(_draw_sky)
-	_sky.add_child(Stars.new(AREA, Settings.quality != Settings.Quality.LOW))
+	_stars = Stars.new(AREA, Settings.quality != Settings.Quality.LOW)
+	_sky.add_child(_stars)
 	_add_moon_halo()
 	for i in (3 if high else 2):
 		_add_cloud(i)
@@ -98,6 +115,7 @@ func _build() -> void:
 func _process(delta: float) -> void:
 	_follow_camera()
 	_move_clouds(delta)
+	_follow_time_of_day()
 	if Settings.quality != Settings.Quality.LOW:
 		_shooting_timer -= delta
 		if _shooting_timer <= 0.0:
@@ -127,8 +145,35 @@ func _follow_camera() -> void:
 		_rays.position = _sky.position
 
 
+## Ciel, étoiles et halo selon l'heure (DayCycle) ; le ciel n'est redessiné que si l'heure a avancé.
+func _follow_time_of_day() -> void:
+	var night := 1.0 - DayCycle.daylight()
+	if _stars:
+		_stars.modulate.a = night
+	if _halo:
+		var moon_halo := Color(0.55, 0.6, 0.85, 0.35)
+		_halo.modulate = Color(1.0, 0.85, 0.55, 0.45).lerp(moon_halo, night) * Color(1, 1, 1, 1.0 - Weather.rain * 0.8)
+	if absf(DayCycle.hour - _drawn_hour) > 0.1 and _sky:
+		_drawn_hour = DayCycle.hour
+		for layer in [_sky, _far, _mid, _ground] + _clouds:
+			if layer is CanvasItem:
+				layer.queue_redraw()
+
+
+## Couleur du décor à l'heure qu'il est : `night` la nuit, sa version de jour (DAY_COLORS) le jour.
+func _tod(night: Color) -> Color:
+	return night.lerp(DAY_COLORS.get(night, night), DayCycle.daylight())
+
+
 func _draw_sky(canvas: CanvasItem) -> void:
-	_vertical_gradient(canvas, Rect2(AREA.position, Vector2(AREA.size.x, HORIZON - AREA.position.y)), SKY_TOP, SKY_BOTTOM)
+	var day := DayCycle.daylight()
+	var golden := DayCycle.golden()
+	var top := SKY_TOP.lerp(DAY_SKY_TOP.lerp(GOLDEN_SKY_TOP, golden), day)
+	var bottom := SKY_BOTTOM.lerp(DAY_SKY_BOTTOM.lerp(GOLDEN_SKY_BOTTOM, golden), day)
+	_vertical_gradient(canvas, Rect2(AREA.position, Vector2(AREA.size.x, HORIZON - AREA.position.y)), top, bottom)
+	if day > 0.5:  # le soleil prend la place de la lune
+		canvas.draw_circle(MOON_POSITION, 12, SUN.lerp(Color(2.0, 1.2, 0.6), golden))
+		return
 	canvas.draw_circle(MOON_POSITION, 11, MOON)
 	# Quelques taches sur la lune, en pixels.
 	for spot in [Vector2(-4, -3), Vector2(3, 2), Vector2(-1, 5), Vector2(5, -5)]:
@@ -139,7 +184,7 @@ func _draw_far_trees(canvas: CanvasItem) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 22:
-		_pine(canvas, -110 + i * 40 + rng.randf_range(-8, 8), HORIZON + 4, rng.randf_range(50, 80), FAR_TREES)
+		_pine(canvas, -110 + i * 40 + rng.randf_range(-8, 8), HORIZON + 4, rng.randf_range(50, 80), _tod(FAR_TREES))
 
 
 func _draw_mid_trees(canvas: CanvasItem) -> void:
@@ -148,13 +193,13 @@ func _draw_mid_trees(canvas: CanvasItem) -> void:
 	for i in 15:
 		var x := -100 + i * 60 + rng.randf_range(-12, 12)
 		var height := rng.randf_range(80, 115)
-		_pine(canvas, x, HORIZON + 10, height, MID_TREES)
+		_pine(canvas, x, HORIZON + 10, height, _tod(MID_TREES))
 		# Liseré de lune sur le côté droit (la lune est à droite).
 		_pine_rim(canvas, x, HORIZON + 10, height, Color(0.3, 0.36, 0.5, 0.5))
 
 
 func _draw_ground(canvas: CanvasItem) -> void:
-	_vertical_gradient(canvas, Rect2(AREA.position.x, HORIZON, AREA.size.x, AREA.end.y - HORIZON), GROUND_TOP, GROUND_BOTTOM)
+	_vertical_gradient(canvas, Rect2(AREA.position.x, HORIZON, AREA.size.x, AREA.end.y - HORIZON), _tod(GROUND_TOP), _tod(GROUND_BOTTOM))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	for i in 70:
@@ -236,9 +281,9 @@ func _add_cloud(index: int) -> void:
 	var cloud := Painted.new(func(canvas: CanvasItem) -> void:
 		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # nuages étirés, pas des boules
 		for puff in puffs:
-			canvas.draw_circle(Vector2(puff.x + 1, puff.y - 2), puff.z, CLOUD_RIM)
+			canvas.draw_circle(Vector2(puff.x + 1, puff.y - 2), puff.z, _tod(CLOUD_RIM))
 		for puff in puffs:
-			canvas.draw_circle(Vector2(puff.x - 1, puff.y + 1), puff.z, CLOUD)
+			canvas.draw_circle(Vector2(puff.x - 1, puff.y + 1), puff.z, _tod(CLOUD))
 		canvas.draw_set_transform(Vector2.ZERO))
 	cloud.position = Vector2(AREA.position.x + index * 330 + rng.randf_range(0, 120), rng.randf_range(30, 95))
 	cloud.set_meta("speed", rng.randf_range(4.0, 7.0))

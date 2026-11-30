@@ -3,7 +3,8 @@ extends Node2D
 ## Ambiance « 2D-HD » d'une carte d'exploration, selon le lieu et la qualité des effets :
 ## - brume qui dérive au ras du sol (sous les personnages, éclairée par les lanternes),
 ##   et lambeaux plus fins devant eux : on marche dans la brume ;
-## - ombres de nuages qui passent et rayons de lune en biais (au-dessus de tout) ;
+## - ombres de nuages qui passent et rayons de soleil ou de lune en biais (au-dessus de tout),
+##   selon l'heure et la météo (DayCycle) ; en forêt, taches de lumière filtrées par les feuilles ;
 ## - particules : feuilles portées par le vent, lucioles, poussière, reflets de lune sur l'eau ;
 ## - effets d'écran : flou « tilt-shift » en haut et en bas, voile de distance en haut
 ##   (fx/shaders/hd2d_screen.gdshader), sur l'image du monde seulement (pas l'interface) ;
@@ -24,15 +25,18 @@ const MAX_PARTICLES := 70  ## Plafond par effet, même sur une grande carte
 
 ## Réglages de chaque lieu. Densités par écran (les particules suivent la taille de la carte).
 const PRESETS := {
-	Preset.VILLAGE: {"outdoor": true, "mist": 0.16, "front_mist": 0.09, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.0,
+	Preset.VILLAGE: {"outdoor": true, "canopy": false, "mist": 0.16, "front_mist": 0.09, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.05,
 		"leaves": 8, "leaf_colors": [Color("7a5a2a"), Color("4f6a33")], "dust": 0, "sparkles": true,
-		"blur": Vector2(1.6, 1.0), "haze": 0.2, "haze_color": Color(0.32, 0.36, 0.48)},
-	Preset.FOREST: {"outdoor": true, "mist": 0.2, "front_mist": 0.08, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
+		"blur": Vector2(1.6, 1.0), "haze": 0.2, "haze_color": Color(0.32, 0.36, 0.48),
+		"critters": {Critter.Kind.LAPIN: 2}},
+	Preset.FOREST: {"outdoor": true, "canopy": true, "mist": 0.2, "front_mist": 0.08, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
 		"leaves": 14, "leaf_colors": [Color("2f4a2a"), Color("5a4424")], "dust": 0, "sparkles": true,
-		"blur": Vector2(1.7, 1.1), "haze": 0.18, "haze_color": Color(0.22, 0.28, 0.42)},
-	Preset.CHAPEL: {"outdoor": false, "mist": 0.14, "front_mist": 0.07, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
+		"blur": Vector2(1.7, 1.1), "haze": 0.18, "haze_color": Color(0.22, 0.28, 0.42),
+		"critters": {Critter.Kind.ECUREUIL: 3, Critter.Kind.LAPIN: 2, Critter.Kind.DAIM: 1}},
+	Preset.CHAPEL: {"outdoor": false, "canopy": false, "mist": 0.14, "front_mist": 0.07, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
 		"leaves": 0, "leaf_colors": [], "dust": 18, "sparkles": false,
-		"blur": Vector2(1.2, 0.8), "haze": 0.14, "haze_color": Color(0.3, 0.24, 0.42)},
+		"blur": Vector2(1.2, 0.8), "haze": 0.14, "haze_color": Color(0.3, 0.24, 0.42),
+		"critters": {}},
 }
 
 var preset := Preset.VILLAGE
@@ -43,6 +47,7 @@ var fireflies := false
 var focus_node: Node2D
 
 var _screen_material: ShaderMaterial
+var _fireflies: CPUParticles2D
 var _focus_y := 0.52
 
 
@@ -63,6 +68,7 @@ func _build() -> void:
 	for child in get_children():
 		child.queue_free()
 	_screen_material = null
+	_fireflies = null
 	var config: Dictionary = PRESETS[preset]
 	var screens := area.get_area() / SCREEN_AREA
 	if config.outdoor:
@@ -70,6 +76,8 @@ func _build() -> void:
 		add_child(rain)
 		if Settings.quality >= Settings.Quality.MEDIUM:
 			_add_puddles()
+	if config.canopy:
+		_add_canopy_light()
 	if Settings.quality >= Settings.Quality.MEDIUM:
 		_add_ground_mist(config)
 		_add_front_mist(config)
@@ -87,6 +95,8 @@ func _build() -> void:
 
 ## Bande nette centrée sur le haut du corps du héros, à l'écran (glisse en douceur).
 func _process(delta: float) -> void:
+	if _fireflies:
+		_fireflies.modulate.a = 1.0 - DayCycle.daylight()  # les lucioles sortent la nuit
 	if _screen_material == null or not is_instance_valid(focus_node):
 		return
 	var screen_y := (focus_node.get_global_transform_with_canvas().origin.y - 20.0) / Settings.BASE_SIZE.y
@@ -140,6 +150,16 @@ func _add_puddles() -> void:
 		layer.material = shader_material
 		layer.z_index = mode_and_z[1]
 		add_child(layer)
+
+
+## Taches de lumière à travers les feuilles (forêt) : sur le sol et les bords, sous les personnages.
+func _add_canopy_light() -> void:
+	var layer := ShaderRect.new(area)
+	var shader_material := ShaderMaterial.new()
+	shader_material.shader = preload("res://fx/shaders/canopy_light.gdshader")
+	layer.material = shader_material
+	layer.z_index = -1
+	add_child(layer)
 
 
 ## Lambeaux de brume devant les personnages (sous le ciel) : fins, étirés, plus rapides.
@@ -234,6 +254,7 @@ func _add_leaves(config: Dictionary, amount: int) -> void:
 ## Lucioles : petites lumières qui flottent et brillent (glow).
 func _add_fireflies(amount: int) -> void:
 	var flies := _area_particles(_count(amount), 6.0)
+	_fireflies = flies
 	flies.material = FxLibrary.unshaded_material()
 	flies.z_index = 50
 	flies.direction = Vector2.UP

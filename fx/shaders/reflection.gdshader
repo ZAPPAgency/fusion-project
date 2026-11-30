@@ -11,10 +11,12 @@ uniform float fade_height = 140.0;  // hauteur (pixels de l'objet) où le reflet
 
 varying vec2 world;
 varying float height;
+varying vec4 vertex_color;  // couleur du sommet (modulate) : COLOR, dans fragment(), contient déjà la texture
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	height = -VERTEX.y;  // l'objet est dessiné normalement (pieds en 0), le nœud le retourne
+	height = -VERTEX.y;
+	vertex_color = COLOR;  // l'objet est dessiné normalement (pieds en 0), le nœud le retourne
 }
 
 void fragment() {
@@ -27,7 +29,7 @@ void fragment() {
 	}
 	vec3 ripples = rain_ripples(p, TIME);
 	float wobble = sin(p.y * 0.45 + TIME * 2.2) * 0.9 * water + ripples.x * 1.5;
-	vec4 color = texture(TEXTURE, UV + vec2(wobble, ripples.y) * TEXTURE_PIXEL_SIZE) * COLOR;
+	vec4 color = texture(TEXTURE, UV + vec2(wobble, ripples.y) * TEXTURE_PIXEL_SIZE) * vertex_color;
 	float fade = clamp(1.0 - height / fade_height, 0.15, 1.0);
 	color.rgb *= tint.rgb;
 	color.a *= mask * fade * strength;

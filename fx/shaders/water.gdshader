@@ -9,7 +9,6 @@ shader_type canvas_item;
 #include "res://fx/shaders/surface.gdshaderinc"
 
 uniform vec4 sky_color : source_color = vec4(0.16, 0.22, 0.38, 1.0);
-uniform vec4 moon_color : source_color = vec4(0.85, 0.9, 1.0, 1.0);
 uniform float wave_strength = 1.0;
 
 varying vec2 world;
@@ -37,21 +36,22 @@ void fragment() {
 	vec3 normal = normalize(vec3(-slope * 0.9, 1.0));
 
 	// Lune en haut à gauche (comme le liseré des sapins).
-	vec3 moon = normalize(vec3(-0.45, -0.55, 0.7));
+	vec3 moon = normalize(vec3(-0.45, -0.55, 0.7));  // soleil ou lune : même côté
+	vec3 sky = mix(sky_color.rgb, vec3(0.48, 0.64, 0.84), daylight);
 	float facing = dot(normal, moon);
 	vec4 base = texture(TEXTURE, UV);
 	vec3 color = base.rgb * (0.78 + facing * 0.32);
 	// Le ciel se reflète là où la surface penche.
 	float tilt = clamp(length(slope) * 0.6, 0.0, 1.0);
-	color = mix(color, sky_color.rgb, tilt * 0.35);
+	color = mix(color, sky, tilt * 0.35);
 	// Scintillement de la lune : là où la pente renvoie la lumière, quelques pixels isolés
 	// s'allument et s'éteignent (des paillettes, pas des taches).
 	vec3 half_vector = normalize(moon + vec3(0.0, 0.0, 1.0));
 	float glint_zone = smoothstep(0.95, 0.99, dot(normal, half_vector));
 	float twinkle = step(0.8, s_hash(p + floor(t * 7.0) * 0.37));
-	color += moon_color.rgb * glint_zone * twinkle * 0.8;
-	color += sky_color.rgb * glint_zone * 0.25;
-	color += moon_color.rgb * ripples.z * 0.12;
+	color += light_color * glint_zone * twinkle * 0.8;
+	color += sky * glint_zone * 0.1;
+	color += light_color * ripples.z * 0.12;
 
 	COLOR = vec4(color, base.a);
 	NORMAL = normal;  // la lumière des lanternes suit les vagues

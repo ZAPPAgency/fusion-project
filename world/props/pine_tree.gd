@@ -2,7 +2,8 @@
 class_name PineTree
 extends StaticBody2D
 ## Sapin (assets/props/sapin/sapin.aseprite : 6 tailles, teinte claire ou sombre).
-## L'origine est au pied du tronc ; seul le tronc bloque.
+## L'origine est au pied du tronc ; seul le tronc bloque. Il se balance au vent et s'efface
+## quand le héros passe derrière (voir Foliage).
 
 const SHEET := preload("res://assets/props/sapin/Clair.png")
 const SHEET_DARK := preload("res://assets/props/sapin/Sombre.png")
@@ -21,7 +22,9 @@ const HEIGHTS: Array[float] = [58, 64, 70, 78, 86, 96]  ## Hauteur dessinée de 
 
 
 func _ready() -> void:
+	material = Foliage.sway_material(HEIGHTS[frame_for(height)])
 	if Engine.is_editor_hint():
+		set_process(false)
 		return
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 8)
@@ -29,6 +32,10 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = Vector2(0, -4)
 	add_child(collision)
+
+
+func _process(delta: float) -> void:
+	Foliage.update_fade(self, height * 0.28, height, delta)
 
 
 func _draw() -> void:

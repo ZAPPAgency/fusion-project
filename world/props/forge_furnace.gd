@@ -31,7 +31,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _light:
 		_time += delta
-		_light.energy = 1.05 + sin(_time * 9.0) * 0.08 + sin(_time * 17.0) * 0.06
+		var daytime := 0.5 + 0.5 * DayCycle.lamp_factor()  # un feu se voit aussi de jour, en plus faible
+		_light.energy = (1.05 + sin(_time * 9.0) * 0.08 + sin(_time * 17.0) * 0.06) * daytime
 
 
 func _draw() -> void:

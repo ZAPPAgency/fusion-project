@@ -10,7 +10,7 @@ extends Node2D
 ##   Spawns (Node2D) : points d'arrivée (Marker2D) ; "start" = arrivée par défaut
 
 @export var map_name := ""  ## Clé de traduction affichée en arrivant, ex. "MAP_FOREST"
-@export var ambience := Color(0.6, 0.64, 0.82)  ## Teinte de nuit
+@export var ambience := Color(0.6, 0.64, 0.82)  ## Teinte de nuit (le jour, voir DayCycle)
 @export var fireflies := false  ## Lucioles (forêt)
 @export var atmosphere := Atmosphere.Preset.VILLAGE  ## Brume, nuages, particules du lieu (voir Atmosphere)
 
@@ -21,12 +21,12 @@ extends Node2D
 
 func _ready() -> void:
 	GameState.current_map = scene_file_path
-	FxLibrary.add_night_ambience(self, ambience)
+	var outdoor: bool = Atmosphere.PRESETS[atmosphere].outdoor
+	FxLibrary.add_night_ambience(self, ambience, not outdoor)
 	_ground.z_index = GroundDressing.GROUND_Z
 	var ground_top: Node = _ground
 	for layer in GroundDressing.dress(_ground):
 		ground_top = layer
-	var outdoor: bool = Atmosphere.PRESETS[atmosphere].outdoor
 	Weather.outdoor = outdoor
 	GroundDressing.publish_surface_mask(_ground, outdoor)
 	var look := _add_atmosphere(ground_top)
@@ -36,6 +36,7 @@ func _ready() -> void:
 	_objects.add_child(player)
 	look.focus_node = player
 	_add_reflections(outdoor)
+	_add_critters(look.area)
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
 	player.set_camera_limits(Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size))
@@ -142,6 +143,19 @@ func _add_reflections(outdoor: bool) -> void:
 		if child is Player or child is MapEnemy \
 				or GroundDressing.has_surface_below(_ground, child.global_position, Reflection.REFLECT_DEPTH, outdoor):
 			Reflection.attach(child)
+
+
+## Petits animaux du lieu (écureuils, lapins, daims), qui vont et viennent autour du héros.
+func _add_critters(map_area: Rect2) -> void:
+	var counts: Dictionary = Atmosphere.PRESETS[atmosphere].critters
+	if counts.is_empty():
+		return
+	var spawner := CritterSpawner.new()
+	spawner.objects = _objects
+	spawner.ground = _ground
+	spawner.area = map_area
+	spawner.counts = counts
+	add_child(spawner)
 
 
 ## Ambiance du lieu, placée juste après le sol et ses bords : la brume passe sous les personnages.

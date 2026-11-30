@@ -18,6 +18,7 @@
 | Plein écran | F11 (Ctrl+Cmd+F sur Mac) | — |
 | Effets du décor (qualité) | F3 | — |
 | Lancer / arrêter la pluie | F4 | — |
+| Avancer l'heure de 3 h | F5 | — |
 
 En combat : F1 change la difficulté, F2 calibre la latence.
 
@@ -65,6 +66,13 @@ Source : `assets/tilesets/valbrune_tiles.aseprite`, décrit par `valbrune_tiles.
 - Ligne 6 : les 8 pièces d'ombre de contact, posées au pied des murs et le long des berges.
 
 `tools/export_aseprite.sh` compose toutes les tiles de bord à partir de ces pièces, puis reconstruit `valbrune_tiles.tres`. Retoucher l'herbe ou une pièce suffit : toutes les transitions suivent. Les règles (quel terrain déborde sur lequel, quelles colonnes bloquent le passage) sont dans le `.json`. Les cartes elles-mêmes ne changent pas : variantes, bords et ombres sont posés au chargement (`world/ground_dressing.gd`), sans toucher aux collisions.
+
+### Jour, nuit, lumière et forêt
+
+- Heure du jour : `autoload/day_cycle.gd` (une journée = 16 min, F5 avance de 3 h). La teinte de chaque lieu (`ambience` d'une carte = sa couleur de nuit) passe à l'aube dorée, au jour, au crépuscule ; les lampes faiblissent le jour ; brume, voile, eau et ciel du combat suivent. La pluie coupe les rayons et forcit le vent.
+- Rayons de soleil ou de lune en biais (`fx/shaders/mist.gdshader`) et, en forêt, taches de lumière à travers les feuilles (`fx/shaders/canopy_light.gdshader`).
+- Arbres : sapins (`assets/props/sapin`) et feuillus, chênes et hêtres (`assets/props/arbre`, `world/props/leafy_tree.gd`). Ils se balancent au vent, leurs feuilles frémissent (`fx/shaders/tree_sway.gdshader`), et ils pâlissent quand le héros passe derrière (`world/props/foliage.gd`).
+- Animaux : écureuils, lapins, daims (`assets/props/{ecureuil,lapin,daim}`, `world/critter.gd`). Ils flânent, broutent, filent en travers du chemin et fuient le héros ; `world/critter_spawner.gd` en garde quelques-uns autour de lui (nombre par lieu dans `Atmosphere.PRESETS`, `critters`). Les écureuils ne sortent que le jour.
 
 ### Eau, pluie et reflets
 

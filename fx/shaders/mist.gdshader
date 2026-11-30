@@ -8,6 +8,12 @@ shader_type canvas_item;
 // donner des volutes et des filaments au lieu de taches rondes. Un seuil doux laisse des
 // trouées claires, et la densité « respire » lentement à grande échelle.
 
+// Heure du jour (DayCycle) : la brume blanchit et s'éclaircit le jour, les rayons prennent la
+// couleur du soleil ou de la lune et faiblissent sous la pluie.
+global uniform float daylight;
+global uniform vec3 light_color;
+global uniform float light_strength;
+
 uniform vec4 mist_color : source_color = vec4(0.75, 0.8, 1.0, 1.0);
 uniform float mist_density = 0.0;  // 0 = pas de brume
 uniform vec2 mist_scale = vec2(180.0, 120.0);  // taille des bancs de brume (pixels du jeu)
@@ -18,8 +24,7 @@ uniform float coverage = 0.42;  // seuil : plus haut = brume plus rare, en lambe
 uniform float softness = 0.42;  // largeur du fondu entre brume et trouées
 uniform float cloud_shadow = 0.0;  // ombres de nuages qui passent (0 = aucune)
 uniform float cloud_scale = 420.0;
-uniform float shafts = 0.0;  // rayons de lune en biais (0 = aucun)
-uniform vec4 shaft_color : source_color = vec4(0.8, 0.85, 1.0, 1.0);
+uniform float shafts = 0.0;  // rayons de soleil ou de lune en biais (0 = aucun)
 uniform float fade_top = 0.0;  // bandes (combat) : fondu en haut et en bas, en pixels du rectangle
 uniform float fade_bottom = 0.0;
 uniform vec2 rect_size = vec2(0.0);
@@ -81,7 +86,7 @@ void fragment() {
 	float t = TIME;
 	float mist = 0.0;
 	if (mist_density > 0.0) {
-		mist = mist_at(p, t) * mist_density;
+		mist = mist_at(p, t) * mist_density * (1.0 - daylight * 0.6);
 	}
 	float shadow = 0.0;
 	if (cloud_shadow > 0.0) {
@@ -97,7 +102,7 @@ void fragment() {
 		float width_noise = 0.5 + 0.5 * hash(vec2(index, 3.0));
 		shaft = pow(max(0.0, sin(fract(band) * 3.14159)), 3.0 + width_noise * 6.0) * lit;
 		shaft *= 0.6 + 0.4 * noise(vec2(p.y / 60.0, index));  // plus ou moins dense sur sa longueur
-		shaft *= shafts;
+		shaft *= shafts * light_strength;
 	}
 	if (rect_size.y > 0.0) {
 		float fade = 1.0;
@@ -107,6 +112,7 @@ void fragment() {
 		shaft *= fade;
 	}
 	float alpha = clamp(mist + shaft + shadow, 0.0, 1.0);
-	vec3 light = mist_color.rgb * mist + shaft_color.rgb * shaft;
+	vec3 day_mist = mix(mist_color.rgb, vec3(0.9, 0.92, 0.9), daylight * 0.35);
+	vec3 light = day_mist * mist + light_color * shaft;
 	COLOR = vec4(alpha > 0.001 ? light / alpha : vec3(0.0), alpha);
 }

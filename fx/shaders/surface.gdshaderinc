@@ -9,6 +9,8 @@ global uniform float weather_rain;
 global uniform float weather_wetness;
 global uniform sampler2D surface_mask : filter_linear;
 global uniform vec4 surface_mask_rect;
+global uniform float daylight;  // DayCycle : 0 la nuit, 1 en plein jour
+global uniform vec3 light_color;  // soleil ou lune
 
 const float SURFACE_TILE = 32.0;
 

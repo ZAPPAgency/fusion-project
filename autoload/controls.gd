@@ -18,6 +18,7 @@ const KEYS := {
 	"fullscreen": [KEY_F11],
 	"graphics_quality": [KEY_F3],
 	"weather": [KEY_F4],
+	"time_skip": [KEY_F5],
 }
 
 const PAD_BUTTONS := {

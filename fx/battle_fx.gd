@@ -127,7 +127,8 @@ func _make_ambient_lights() -> void:
 ## Un nuage passe devant la lune (0 = ciel dégagé, 1 = lune cachée) : sa lumière baisse.
 func set_moon_cover(cover: float) -> void:
 	if _moon_light:
-		_moon_light.energy = MOON_ENERGY * (1.0 - cover * 0.45)
+		_moon_light.energy = MOON_ENERGY * (1.0 - cover * 0.45) * (0.4 + DayCycle.light_strength())
+		_moon_light.color = DayCycle.light_color()  # soleil le jour, lune la nuit
 
 
 func _ambient_light(at: Vector2, color: Color, energy: float, size: float) -> PointLight2D:

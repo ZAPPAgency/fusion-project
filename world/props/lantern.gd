@@ -72,7 +72,7 @@ func _make_moths() -> void:
 func _process(delta: float) -> void:
 	if _light:
 		_time += delta
-		_light.energy = 0.85 + sin(_time * 7.0) * 0.05 + sin(_time * 13.0) * 0.04
+		_light.energy = (0.85 + sin(_time * 7.0) * 0.05 + sin(_time * 13.0) * 0.04) * DayCycle.lamp_factor()
 		var frame := int(_time / FRAME_TIME) % FRAMES
 		if frame != _frame:
 			_frame = frame
@@ -87,4 +87,11 @@ func _draw() -> void:
 func draw_body(canvas: CanvasItem) -> void:
 	var source := Rect2(Vector2(_frame * FRAME.x, 0), FRAME)
 	canvas.draw_texture_rect_region(SHEET, Rect2(-ORIGIN, FRAME), source)
-	canvas.draw_texture_rect_region(GLOW, Rect2(-ORIGIN, FRAME), source, GLOW_COLOR)
+	canvas.draw_texture_rect_region(GLOW, Rect2(-ORIGIN, FRAME), source, GLOW_COLOR * _glow_factor())
+
+
+## La flamme rayonne moins le jour (elle reste allumée, mais ne domine plus la scène).
+func _glow_factor() -> float:
+	if Engine.is_editor_hint():
+		return 1.0
+	return lerpf(0.45, 1.0, DayCycle.lamp_factor())

@@ -31,6 +31,7 @@ var width: float:
 
 var _texture: Texture2D
 var _glow: Texture2D
+var _light: PointLight2D
 
 var _smoke: CPUParticles2D
 
@@ -47,6 +48,7 @@ func _ready() -> void:
 	add_child(collision)
 	# Lumière chaude qui sort des fenêtres.
 	var light := PointLight2D.new()
+	_light = light
 	light.texture = FxLibrary.light_texture()
 	light.color = Color(1.0, 0.7, 0.4)
 	light.energy = 0.5
@@ -90,6 +92,11 @@ func _make_smoke() -> void:
 	_smoke.color_ramp = ramp
 	_smoke.z_index = 1
 	add_child(_smoke)
+
+
+func _process(_delta: float) -> void:
+	if _light:
+		_light.energy = 0.5 * DayCycle.lamp_factor()
 
 
 func _load_textures() -> void:

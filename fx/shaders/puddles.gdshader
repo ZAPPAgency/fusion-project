@@ -42,8 +42,10 @@ void fragment() {
 	vec3 ripples = rain_ripples(p, t);
 	// Reflet du ciel : sombre, traversé d'une bande claire en biais qui ondule à peine.
 	float band = s_noise(vec2((p.x + p.y * 0.6) / 40.0, t * 0.05));
-	vec3 surface = mix(sky_color.rgb, sheen_color.rgb, smoothstep(0.6, 0.9, band) * 0.45);
-	surface += sheen_color.rgb * ripples.z * 0.22;
+	vec3 sky = mix(sky_color.rgb, vec3(0.36, 0.46, 0.6), daylight);
+	vec3 sheen = mix(sheen_color.rgb, vec3(0.75, 0.82, 0.92), daylight);
+	vec3 surface = mix(sky, sheen, smoothstep(0.6, 0.9, band) * 0.45);
+	surface += sheen * ripples.z * 0.22;
 	// Bord de la flaque plus sombre (terre détrempée).
 	float rim = smoothstep(0.0, 0.5, puddle) * (1.0 - smoothstep(0.5, 1.0, puddle));
 	vec3 color = mix(surface, vec3(0.02, 0.02, 0.03), rim * 0.7);

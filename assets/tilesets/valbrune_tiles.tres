@@ -7,7 +7,6 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_re3u5"]
 shader = ExtResource("1_f8s5f")
 shader_parameter/sky_color = null
-shader_parameter/moon_color = null
 shader_parameter/wave_strength = null
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_y7uxh"]
