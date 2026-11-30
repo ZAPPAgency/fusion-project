@@ -32,6 +32,17 @@ En combat : F1 change la difficulté, F2 calibre la latence.
 - Chaque push sur `main` relance les tests et republie la version web (voir `.github/workflows/pages.yml`).
 - Crédits des graphismes : `assets/CREDITS.md`.
 
+## Retoucher les graphismes (Aseprite)
+
+Les sprites et icônes ont leur source dans un fichier `.aseprite` rangé avec leurs PNG (ex. `assets/sprites/aldric/aldric.aseprite`). Chaque tag est une animation.
+
+1. Ouvrir le `.aseprite` dans Aseprite, retoucher, enregistrer. Ne pas renommer les tags : un tag `Idle` produit `Idle.png`, que lit `sprite.json`.
+2. Lancer `tools/export_aseprite.sh` : réécrit les PNG de chaque tag et `durations.json`, puis reconstruit les `sprite_frames.tres`.
+
+La durée de chaque image se règle dans Aseprite (clic droit sur une image de la timeline → Frame Properties, ou plusieurs images sélectionnées à la fois). C'est elle que le jeu utilise, QTE compris : le délai avant l'image d'impact (`impact_frame` dans `sprite.json`) suit les durées. Tenir l'image d'armement plus longtemps rend une attaque plus lisible, passer vite sur le geste la rend plus nerveuse. Dans `sprite.json`, `"speed"` accélère ou ralentit une animation entière (ex. `1.4`), et `"fps"` ne sert qu'aux animations sans fichier Aseprite.
+
+Ne pas modifier les PNG directement : le prochain export les écraserait. Pour importer un nouveau pack en bandes PNG, voir `tools/aseprite/import_strips.lua`.
+
 ## Changer le nom du jeu
 
 Le nom provisoire est « Fusion Project ». Pour mettre le nom définitif :

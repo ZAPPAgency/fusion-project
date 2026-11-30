@@ -225,7 +225,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack1",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -251,7 +251,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack2",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -306,7 +306,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"hurt",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -373,7 +373,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"run",
-"speed": 14.0
+"speed": 14.084507042253522
 }]
 metadata/feet_offset = Vector2(-96, -114)
 metadata/body_size = Vector2(47, 51)

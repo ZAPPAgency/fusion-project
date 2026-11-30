@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="MaterialData" format=3]
+[gd_resource type="Resource" script_class="MaterialData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/material_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/materials/eclat_cloche.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,4 @@ display_name = "MAT_ECLAT_CLOCHE"
 rarity = 1
 shape = 2
 color = Color(1.0, 0.8, 0.35, 1)
+icon = ExtResource("2")

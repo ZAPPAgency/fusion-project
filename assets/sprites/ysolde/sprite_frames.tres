@@ -200,7 +200,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack1",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -229,7 +229,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack2",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -324,7 +324,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"run",
-"speed": 12.0
+"speed": 12.048192771084338
 }]
 metadata/feet_offset = Vector2(-110, -141)
 metadata/body_size = Vector2(57, 86)

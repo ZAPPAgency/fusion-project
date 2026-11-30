@@ -125,8 +125,19 @@ func impact_lead_ms(anim: StringName) -> float:
 	if not has_anim(anim):
 		return 0.0
 	var impact_frames: Dictionary = _sprite.sprite_frames.get_meta("impact_frames", {})
-	var fps := _sprite.sprite_frames.get_animation_speed(anim)
-	return impact_frames.get(String(anim), 0) * 1000.0 / fps
+	return anim_seconds(anim, impact_frames.get(String(anim), 0)) * 1000.0
+
+
+## Durée (s) des `count` premières images d'une animation (toutes si count < 0),
+## en tenant compte de la durée propre à chaque image.
+func anim_seconds(anim: StringName, count := -1) -> float:
+	var frames := _sprite.sprite_frames
+	if count < 0:
+		count = frames.get_frame_count(anim)
+	var total := 0.0
+	for i in mini(count, frames.get_frame_count(anim)):
+		total += frames.get_frame_duration(anim, i)
+	return total / frames.get_animation_speed(anim)
 
 
 ## Les animations jouées une seule fois reviennent au repos (sauf la mort).
@@ -294,8 +305,7 @@ func _on_died() -> void:
 	var delay := 0.3
 	if has_anim(&"death"):
 		play_anim(&"death")
-		var frames := _sprite.sprite_frames
-		delay = frames.get_frame_count(&"death") / frames.get_animation_speed(&"death")
+		delay = anim_seconds(&"death")
 	await get_tree().create_timer(delay).timeout
 	FxLibrary.burst(get_parent(), center(), &"ash")
 	var tween := create_tween()

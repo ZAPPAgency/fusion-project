@@ -331,7 +331,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"run",
-"speed": 12.0
+"speed": 12.048192771084338
 }]
 metadata/feet_offset = Vector2(-136, -167)
 metadata/body_size = Vector2(57, 95)

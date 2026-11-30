@@ -1,6 +1,6 @@
 class_name MaterialIcon
 extends Control
-## Petite icône de matériau dessinée en code (éclat, minerai, cristal, larme).
+## Petite icône de matériau : la texture `icon` du MaterialData, sinon une forme dessinée en code.
 
 const SIZE := Vector2(14, 14)
 
@@ -14,6 +14,9 @@ func _init(data: MaterialData) -> void:
 
 
 func _draw() -> void:
+	if material_data.icon:
+		draw_texture(material_data.icon, ((size - material_data.icon.get_size()) / 2).floor())
+		return
 	var c := SIZE / 2
 	var color := material_data.color
 	var dark := color.darkened(0.45)

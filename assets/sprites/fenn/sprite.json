@@ -1,9 +1,9 @@
 {
 	"animations": {
-		"idle": {"source": "Idle.png", "fps": 10, "loop": true},
-		"run": {"source": "Run.png", "fps": 12, "loop": true},
-		"attack1": {"source": "Attack.png", "fps": 12, "impact_frame": 4},
-		"hurt": {"source": "Get Hit.png", "fps": 10},
-		"death": {"source": "Death.png", "fps": 10}
+		"idle": {"source": "Idle.png", "loop": true},
+		"run": {"source": "Run.png", "loop": true},
+		"attack1": {"source": "Attack.png", "impact_frame": 4},
+		"hurt": {"source": "Get Hit.png"},
+		"death": {"source": "Death.png"}
 	}
 }

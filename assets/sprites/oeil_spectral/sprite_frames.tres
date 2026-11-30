@@ -220,7 +220,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack1",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -249,7 +249,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack2",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
@@ -272,7 +272,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack3",
-"speed": 12.0
+"speed": 12.048192771084338
 }, {
 "frames": [{
 "duration": 1.0,
