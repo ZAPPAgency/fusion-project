@@ -1,12 +1,22 @@
 @tool
 class_name Lantern
 extends StaticBody2D
-## Lanterne sur poteau : éclaire les alentours d'une lumière chaude qui vacille ;
-## quelques papillons de nuit tournent autour (pas en qualité basse).
+## Lanterne sur poteau (assets/props/lanterne/lanterne.aseprite) : éclaire les alentours d'une
+## lumière chaude qui vacille, la flamme bouge ; quelques papillons de nuit tournent autour
+## (pas en qualité basse).
+
+const SHEET := preload("res://assets/props/lanterne/Lanterne.png")
+const GLOW := preload("res://assets/props/lanterne/Lanterne_lumiere.png")  ## Verre et flamme
+const FRAME := Vector2(16, 56)
+const ORIGIN := Vector2(8, 53)  ## Pied du poteau dans une image
+const FRAMES := 4
+const FRAME_TIME := 0.12
+const GLOW_COLOR := Color(2.6, 2.6, 2.6)  ## > 1 : la flamme rayonne avec le glow
 
 var _light: PointLight2D
 var _time := 0.0
 var _moths: CPUParticles2D
+var _frame := 0
 
 
 func _ready() -> void:
@@ -63,10 +73,13 @@ func _process(delta: float) -> void:
 	if _light:
 		_time += delta
 		_light.energy = 0.85 + sin(_time * 7.0) * 0.05 + sin(_time * 13.0) * 0.04
+		var frame := int(_time / FRAME_TIME) % FRAMES
+		if frame != _frame:
+			_frame = frame
+			queue_redraw()
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-5, -2, 10, 3), Color(0, 0, 0, 0.3))
-	draw_rect(Rect2(-1, -36, 3, 36), Color("3a2c22"))
-	draw_rect(Rect2(-4, -44, 9, 9), Color("2a2a2a"))
-	draw_rect(Rect2(-3, -43, 7, 7), Color(2.8, 1.9, 0.8))  # flamme : brille avec le glow
+	var source := Rect2(Vector2(_frame * FRAME.x, 0), FRAME)
+	draw_texture_rect_region(SHEET, Rect2(-ORIGIN, FRAME), source)
+	draw_texture_rect_region(GLOW, Rect2(-ORIGIN, FRAME), source, GLOW_COLOR)

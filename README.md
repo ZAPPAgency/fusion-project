@@ -43,6 +43,16 @@ La durée de chaque image se règle dans Aseprite (clic droit sur une image de l
 
 Ne pas modifier les PNG directement : le prochain export les écraserait. Pour importer un nouveau pack en bandes PNG, voir `tools/aseprite/import_strips.lua`.
 
+### Décors
+
+Sapins, lanternes et maisons : `assets/props/<décor>/<décor>.aseprite`, exportés comme les sprites (un tag = une bande de PNG).
+- Calque `lumiere` : ce qui brille (flamme, fenêtres, enseigne). Il est exporté à part (`<tag>_lumiere.png`) et le jeu le dessine en couleurs > 1, pour qu'il rayonne avec le glow.
+- `sapin` : tags `Clair` (village) et `Sombre` (forêt), 6 tailles chacun. Chaque sapin d'une carte prend l'image dont la hauteur est la plus proche de son `height`.
+- `lanterne` : 4 images pour la flamme qui bouge.
+- `maison` : un tag par modèle (`Maison`, `Maison_verte`, `Auberge`), choisi par `style` sur chaque maison de la carte.
+
+Garder les pieds des objets au même endroit dans l'image (bas du cadre moins 3 à 5 pixels) : c'est le point posé sur la carte, et les collisions, la lumière et la fumée sont placées par rapport à lui.
+
 ### Tiles des cartes
 
 Source : `assets/tilesets/valbrune_tiles.aseprite`, décrit par `valbrune_tiles.json` (même nom), toutes les cases en 32×32.

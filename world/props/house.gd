@@ -1,30 +1,42 @@
 @tool
 class_name House
 extends StaticBody2D
-## Maison dessinée (provisoire) : murs, toit, cheminée qui fume, porte, fenêtres éclairées qui brillent.
-## L'origine est au milieu du bas de la façade ; toute la base bloque le passage.
+## Maison (assets/props/maison/maison.aseprite) : colombages, toit, cheminée qui fume,
+## fenêtres éclairées qui brillent. L'origine est au milieu du bas de la façade ;
+## toute la base bloque le passage.
 
-@export var width := 80.0:
-	set(value):
-		width = value
-		queue_redraw()
-@export var wall_color := Color("8c7356"):
-	set(value):
-		wall_color = value
-		queue_redraw()
-@export var roof_color := Color("6a2f2a"):
-	set(value):
-		roof_color = value
-		queue_redraw()
-@export var sign_text := ""  ## Enseigne (ex. auberge), facultatif
+enum Style { MAISON, MAISON_VERTE, AUBERGE }
 
+## Un tag de maison.aseprite par modèle, et la largeur de sa façade.
+const STYLES := {
+	Style.MAISON: {"tag": "Maison", "width": 80.0},
+	Style.MAISON_VERTE: {"tag": "Maison_verte", "width": 80.0},
+	Style.AUBERGE: {"tag": "Auberge", "width": 96.0},
+}
+const FRAME := Vector2(128, 100)
+const ORIGIN := Vector2(64, 95)  ## Milieu du bas de la façade dans l'image
+const GLOW_COLOR := Color(2.3, 2.3, 2.3)  ## > 1 : les fenêtres rayonnent avec le glow
 const WALL_HEIGHT := 44.0
 const ROOF_HEIGHT := 34.0
+
+@export var style := Style.MAISON:
+	set(value):
+		style = value
+		_load_textures()
+		queue_redraw()
+
+var width: float:
+	get:
+		return STYLES[style].width
+
+var _texture: Texture2D
+var _glow: Texture2D
 
 var _smoke: CPUParticles2D
 
 
 func _ready() -> void:
+	_load_textures()
 	if Engine.is_editor_hint():
 		return
 	var shape := RectangleShape2D.new()
@@ -80,35 +92,14 @@ func _make_smoke() -> void:
 	add_child(_smoke)
 
 
+func _load_textures() -> void:
+	var tag: String = STYLES[style].tag
+	_texture = load("res://assets/props/maison/%s.png" % tag)
+	_glow = load("res://assets/props/maison/%s_lumiere.png" % tag)
+
+
 func _draw() -> void:
-	var half := width / 2
-	var wall_height := WALL_HEIGHT
-	draw_rect(Rect2(-half - 2, -2, width + 4, 6), Color(0, 0, 0, 0.3))
-	draw_rect(Rect2(-half, -wall_height, width, wall_height), wall_color)
-	# Colombages.
-	var beam := wall_color.darkened(0.45)
-	draw_rect(Rect2(-half, -wall_height, width, 3), beam)
-	draw_rect(Rect2(-half, -3, width, 3), beam)
-	draw_rect(Rect2(-half, -wall_height, 3, wall_height), beam)
-	draw_rect(Rect2(half - 3, -wall_height, 3, wall_height), beam)
-	# Toit.
-	# Cheminée (derrière le haut du toit).
-	var chimney := _chimney_position()
-	draw_rect(Rect2(chimney.x - 4, chimney.y - 12, 8, 16), Color("5b4a44"))
-	draw_rect(Rect2(chimney.x - 5, chimney.y - 13, 10, 3), Color("3f3330"))
-	var roof := PackedVector2Array([Vector2(-half - 8, -wall_height), Vector2(half + 8, -wall_height), Vector2(half - 6, -wall_height - ROOF_HEIGHT), Vector2(-half + 6, -wall_height - ROOF_HEIGHT)])
-	draw_colored_polygon(roof, roof_color)
-	for row in 4:
-		var y := -wall_height - 8 - row * 8
-		draw_rect(Rect2(-half - 6 + row * 3, y, 2 * half + 12 - row * 6, 1), roof_color.darkened(0.3))
-	# Porte et fenêtres (les fenêtres dépassent 1 : elles brillent avec le glow).
-	draw_rect(Rect2(-7, -24, 14, 24), Color("3d2516"))
-	draw_rect(Rect2(3, -13, 2, 2), Color(1.5, 1.2, 0.5))
-	var window := Color(2.2, 1.5, 0.7)
-	draw_rect(Rect2(-half + 9, -32, 12, 10), window)
-	draw_rect(Rect2(half - 21, -32, 12, 10), window)
-	draw_rect(Rect2(-half + 14, -32, 2, 10), beam)
-	draw_rect(Rect2(half - 16, -32, 2, 10), beam)
-	if sign_text != "":
-		draw_rect(Rect2(-half + 4, -46, 24, 10), Color("5a3a1e"))
-		draw_rect(Rect2(-half + 7, -43, 18, 4), Color(1.4, 1.1, 0.5))
+	if _texture == null:
+		return
+	draw_texture(_texture, -ORIGIN)
+	draw_texture(_glow, -ORIGIN, GLOW_COLOR)

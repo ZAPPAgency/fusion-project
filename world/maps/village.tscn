@@ -240,7 +240,7 @@ script = ExtResource("6_l65ts")
 [node name="@StaticBody2D@61" type="StaticBody2D" parent="Objects" unique_id=1576606757]
 position = Vector2(816, 192)
 script = ExtResource("5_txooa")
-roof_color = Color(0.22745098, 0.2901961, 0.22745098, 1)
+style = 1
 
 [node name="@StaticBody2D@62" type="StaticBody2D" parent="Objects" unique_id=887760389]
 position = Vector2(1009.0446, 188)
@@ -313,10 +313,7 @@ height = 71.69627
 [node name="@StaticBody2D@75" type="StaticBody2D" parent="Objects" unique_id=334412486]
 position = Vector2(80, 384)
 script = ExtResource("5_txooa")
-width = 96.0
-wall_color = Color(0.627451, 0.5176471, 0.38431373, 1)
-roof_color = Color(0.18431373, 0.24705882, 0.37254903, 1)
-sign_text = "inn"
+style = 2
 
 [node name="@StaticBody2D@76" type="StaticBody2D" parent="Objects" unique_id=320153438]
 position = Vector2(368, 380)

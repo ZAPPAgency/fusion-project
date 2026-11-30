@@ -1,9 +1,16 @@
 @tool
 class_name PineTree
 extends StaticBody2D
-## Sapin dessiné (provisoire). L'origine est au pied du tronc ; seul le tronc bloque.
+## Sapin (assets/props/sapin/sapin.aseprite : 6 tailles, teinte claire ou sombre).
+## L'origine est au pied du tronc ; seul le tronc bloque.
 
-@export var height := 64.0:
+const SHEET := preload("res://assets/props/sapin/Clair.png")
+const SHEET_DARK := preload("res://assets/props/sapin/Sombre.png")
+const FRAME := Vector2(64, 104)
+const ORIGIN := Vector2(32, 100)  ## Pied du tronc dans une image
+const HEIGHTS: Array[float] = [58, 64, 70, 78, 86, 96]  ## Hauteur dessinée de chaque image
+
+@export var height := 64.0:  ## Choisit l'image de taille la plus proche
 	set(value):
 		height = value
 		queue_redraw()
@@ -25,23 +32,14 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var leaves := Color("1f3a2c") if dark else Color("2a4a33")
-	var light := leaves.lightened(0.18)
-	var width := height * 0.55
-	_ellipse(Vector2(0, 0), Vector2(width * 0.45, 5), Color(0, 0, 0, 0.3))
-	draw_rect(Rect2(-3, -height * 0.18, 6, height * 0.18), Color("4a3322"))
-	for tier in 3:
-		var top := -height + tier * height * 0.24
-		var bottom := top + height * 0.42
-		var half := width * (0.45 + tier * 0.27) / 2
-		draw_colored_polygon(PackedVector2Array([Vector2(0, top), Vector2(half, bottom), Vector2(-half, bottom)]), leaves)
-		# Côté gauche éclairé par la lune.
-		draw_colored_polygon(PackedVector2Array([Vector2(0, top), Vector2(0, bottom), Vector2(-half, bottom)]), light)
+	var sheet: Texture2D = SHEET_DARK if dark else SHEET
+	draw_texture_rect_region(sheet, Rect2(-ORIGIN, FRAME), Rect2(Vector2(frame_for(height) * FRAME.x, 0), FRAME))
 
 
-func _ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
-	var points := PackedVector2Array()
-	for i in 16:
-		var angle := TAU * i / 16.0
-		points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
-	draw_colored_polygon(points, color)
+## Image de sapin.aseprite dont la hauteur est la plus proche de `tree_height`.
+static func frame_for(tree_height: float) -> int:
+	var best := 0
+	for i in HEIGHTS.size():
+		if absf(HEIGHTS[i] - tree_height) < absf(HEIGHTS[best] - tree_height):
+			best = i
+	return best
