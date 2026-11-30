@@ -1,9 +1,12 @@
 class_name Atmosphere
 extends Node2D
 ## Ambiance « 2D-HD » d'une carte d'exploration, selon le lieu et la qualité des effets :
-## - brume qui dérive au ras du sol (sous les personnages, éclairée par les lanternes) ;
+## - brume qui dérive au ras du sol (sous les personnages, éclairée par les lanternes),
+##   et lambeaux plus fins devant eux : on marche dans la brume ;
 ## - ombres de nuages qui passent et rayons de lune en biais (au-dessus de tout) ;
-## - particules : feuilles portées par le vent, lucioles, poussière, reflets de lune sur l'eau.
+## - particules : feuilles portées par le vent, lucioles, poussière, reflets de lune sur l'eau ;
+## - effets d'écran : flou « tilt-shift » en haut et en bas, voile de distance en haut
+##   (fx/shaders/hd2d_screen.gdshader), sur l'image du monde seulement (pas l'interface).
 ##
 ## Pour rester léger (navigateur, petites machines) :
 ## - brume, ombres et rayons = un seul shader par calque, sans texture, calculé seulement
@@ -14,24 +17,31 @@ extends Node2D
 
 enum Preset { VILLAGE, FOREST, CHAPEL }
 
-const WATER_TILE := Vector2i(8, 0)  ## Case d'eau du tileset (reflets de lune)
 const SCREEN_AREA := 640.0 * 360.0
 const MAX_PARTICLES := 70  ## Plafond par effet, même sur une grande carte
 
 ## Réglages de chaque lieu. Densités par écran (les particules suivent la taille de la carte).
 const PRESETS := {
-	Preset.VILLAGE: {"mist": 0.16, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.0,
-		"leaves": 8, "leaf_colors": [Color("7a5a2a"), Color("4f6a33")], "dust": 0, "sparkles": true},
-	Preset.FOREST: {"mist": 0.28, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
-		"leaves": 14, "leaf_colors": [Color("2f4a2a"), Color("5a4424")], "dust": 0, "sparkles": true},
-	Preset.CHAPEL: {"mist": 0.17, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
-		"leaves": 0, "leaf_colors": [], "dust": 18, "sparkles": false},
+	Preset.VILLAGE: {"mist": 0.16, "front_mist": 0.09, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.0,
+		"leaves": 8, "leaf_colors": [Color("7a5a2a"), Color("4f6a33")], "dust": 0, "sparkles": true,
+		"blur": Vector2(1.6, 1.0), "haze": 0.2, "haze_color": Color(0.32, 0.36, 0.48)},
+	Preset.FOREST: {"mist": 0.2, "front_mist": 0.08, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
+		"leaves": 14, "leaf_colors": [Color("2f4a2a"), Color("5a4424")], "dust": 0, "sparkles": true,
+		"blur": Vector2(1.7, 1.1), "haze": 0.18, "haze_color": Color(0.22, 0.28, 0.42)},
+	Preset.CHAPEL: {"mist": 0.14, "front_mist": 0.07, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
+		"leaves": 0, "leaf_colors": [], "dust": 18, "sparkles": false,
+		"blur": Vector2(1.2, 0.8), "haze": 0.14, "haze_color": Color(0.3, 0.24, 0.42)},
 }
 
 var preset := Preset.VILLAGE
 var area: Rect2  ## Rectangle de la carte, en pixels
 var ground: TileMapLayer
 var fireflies := false
+## Le héros : la bande nette du tilt-shift le suit (la caméra ne le centre plus au bord de la carte).
+var focus_node: Node2D
+
+var _screen_material: ShaderMaterial
+var _focus_y := 0.52
 
 
 ## À appeler une fois, avant l'ajout à la scène.
@@ -50,10 +60,13 @@ func _ready() -> void:
 func _build() -> void:
 	for child in get_children():
 		child.queue_free()
+	_screen_material = null
 	var config: Dictionary = PRESETS[preset]
 	var screens := area.get_area() / SCREEN_AREA
 	if Settings.quality >= Settings.Quality.MEDIUM:
 		_add_ground_mist(config)
+		_add_front_mist(config)
+		_add_screen_layer(config)
 		_add_sky_layer(config)
 	if config.sparkles:
 		_add_water_sparkles()
@@ -63,6 +76,15 @@ func _build() -> void:
 		_add_dust(int(config.dust * screens))
 	if fireflies:
 		_add_fireflies(int(area.get_area() / 6000.0))
+
+
+## Bande nette centrée sur le haut du corps du héros, à l'écran (glisse en douceur).
+func _process(delta: float) -> void:
+	if _screen_material == null or not is_instance_valid(focus_node):
+		return
+	var screen_y := (focus_node.get_global_transform_with_canvas().origin.y - 20.0) / Settings.BASE_SIZE.y
+	_focus_y = lerpf(_focus_y, clampf(screen_y, 0.25, 0.75), minf(1.0, delta * 4.0))
+	_screen_material.set_shader_parameter("focus_center", _focus_y)
 
 
 func _count(amount: int) -> int:
@@ -76,7 +98,6 @@ func _mist_layer(params: Dictionary) -> ShaderRect:
 	var layer := ShaderRect.new(area)
 	var shader_material := ShaderMaterial.new()
 	shader_material.shader = preload("res://fx/shaders/mist.gdshader")
-	shader_material.set_shader_parameter("detailed", Settings.quality == Settings.Quality.HIGH)
 	for key in params:
 		shader_material.set_shader_parameter(key, params[key])
 	layer.material = shader_material
@@ -84,10 +105,32 @@ func _mist_layer(params: Dictionary) -> ShaderRect:
 	return layer
 
 
+## Finesse de la brume selon la qualité : octaves de bruit et volutes (déformation du domaine).
+## `thin` : couche fine de premier plan, moins coûteuse.
+static func mist_detail(thin := false) -> Dictionary:
+	var high := Settings.quality == Settings.Quality.HIGH
+	if thin:
+		return {"octaves": 4 if high else 2, "warp": 0.6 if high else 0.0}
+	return {"octaves": 5 if high else 3, "warp": 0.9 if high else 0.0}
+
+
 ## Brume au sol : dessinée juste après le sol, donc sous les personnages et le décor.
 func _add_ground_mist(config: Dictionary) -> void:
 	if config.mist > 0.0:
-		_mist_layer({"mist_density": config.mist, "mist_color": config.mist_color})
+		var params := mist_detail()
+		params.merge({"mist_density": config.mist, "mist_color": config.mist_color, "mist_scale": Vector2(240, 100)})
+		_mist_layer(params)
+
+
+## Lambeaux de brume devant les personnages (sous le ciel) : fins, étirés, plus rapides.
+func _add_front_mist(config: Dictionary) -> void:
+	if config.front_mist <= 0.0:
+		return
+	var params := mist_detail(true)
+	params.merge({"mist_density": config.front_mist, "mist_color": config.mist_color,
+		"mist_scale": Vector2(90, 30), "wind": Vector2(13, 1.5), "coverage": 0.52, "softness": 0.3})
+	var layer := _mist_layer(params)
+	layer.z_index = 30
 
 
 ## Au-dessus de tout : ombres des nuages et, en qualité haute, rayons de lune.
@@ -98,6 +141,28 @@ func _add_sky_layer(config: Dictionary) -> void:
 	var layer := _mist_layer({"cloud_shadow": config.shadows, "shafts": shafts, "wind": Vector2(5, 2)})
 	layer.z_index = 40
 	layer.light_mask = 0  # pas éclairé par les lanternes : ce sont des ombres et de la lune
+
+
+## Calque d'effets d'écran : au-dessus du monde (calque 0), sous les boutons (5), le nom du lieu (10),
+## les menus et les dialogues. Plus de points de flou en qualité haute.
+func _add_screen_layer(config: Dictionary) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 1
+	add_child(layer)
+	var shader_material := ShaderMaterial.new()
+	shader_material.shader = preload("res://fx/shaders/hd2d_screen.gdshader")
+	shader_material.set_shader_parameter("samples", 12 if Settings.quality == Settings.Quality.HIGH else 6)
+	shader_material.set_shader_parameter("blur_top", config.blur.x)
+	shader_material.set_shader_parameter("blur_bottom", config.blur.y)
+	shader_material.set_shader_parameter("haze", config.haze)
+	shader_material.set_shader_parameter("haze_color", config.haze_color)
+	shader_material.set_shader_parameter("focus_center", _focus_y)
+	_screen_material = shader_material
+	var rect := ColorRect.new()
+	rect.size = Vector2(Settings.BASE_SIZE)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.material = shader_material
+	layer.add_child(rect)
 
 
 # --- Particules ---------------------------------------------------------------------
@@ -176,7 +241,7 @@ func _add_dust(amount: int) -> void:
 
 ## Reflets de lune qui scintillent sur l'eau, à des points pris au hasard dans les cases d'eau.
 func _add_water_sparkles() -> void:
-	var cells := ground.get_used_cells_by_id(0, WATER_TILE)
+	var cells := GroundDressing.cells_of(ground, "eau")
 	if cells.is_empty():
 		return
 	var tile_size := Vector2(ground.tile_set.tile_size)

@@ -10,4 +10,5 @@ Chaque pack d'assets ajouté au projet doit être listé ici avec sa licence.
 | Evil Wizard 2 | Gardien de la Cloche (`assets/sprites/gardien_cloche`) | LuizMelo | CC0 | https://luizmelo.itch.io/evil-wizard-2 |
 | Monsters Creatures Fantasy (+ mises à jour 1.2 et 1.3) | Squelette, Gobelin lancier, Champignon putride, Œil spectral | LuizMelo | CC0 (indiqué sur la page, pas de fichier de licence dans le zip) | https://luizmelo.itch.io/monsters-creatures-fantasy |
 | Icônes de matériaux | Fragments, minerai, éclats (`assets/icons/materials`) | Créées pour le projet (Aseprite) | Propriété du projet | `assets/icons/materials/material_icons.aseprite` |
+| Tiles des cartes (Valbrune) | Sol, eau, murs, bords et relief (`assets/tilesets`) | Créées pour le projet (Aseprite) | Propriété du projet | `assets/tilesets/valbrune_tiles.aseprite` |
 | GUT (tests unitaires, `addons/gut`) | Tests | Butch Wesley | MIT | https://github.com/bitwes/Gut |

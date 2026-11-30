@@ -39,6 +39,7 @@ func _ready() -> void:
 	light.color = Color(1.0, 0.7, 0.4)
 	light.energy = 0.5
 	light.texture_scale = 1.2
+	light.height = 60.0  # hauteur au-dessus du sol : la lumière rase le relief des tiles (normal maps)
 	light.position = Vector2(0, -10)
 	add_child(light)
 	_make_smoke()

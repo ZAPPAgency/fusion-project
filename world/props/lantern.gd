@@ -23,6 +23,7 @@ func _ready() -> void:
 	_light.color = Color(1.0, 0.72, 0.4)
 	_light.energy = 0.9
 	_light.texture_scale = 2.2
+	_light.height = 70.0  # hauteur au-dessus du sol : la lumière rase le relief des tiles (normal maps)
 	_light.position = Vector2(0, -38)
 	add_child(_light)
 	_make_moths()

@@ -1,0 +1,106 @@
+extends GutTest
+## Habillage du sol (GroundDressing) : combinaisons de bords, variantes, collisions inchangées.
+
+const TILESET := preload("res://assets/tilesets/valbrune_tiles.tres")
+const N := 1
+const E := 2
+const S := 4
+const W := 8
+const NE := 16
+const SW := 64
+
+var _parent: Node2D
+var _ground: TileMapLayer
+
+
+func before_each() -> void:
+	_parent = Node2D.new()
+	add_child_autofree(_parent)
+	_ground = TileMapLayer.new()
+	_ground.tile_set = TILESET
+	_parent.add_child(_ground)
+
+
+## Mare 2×2 au milieu d'un pré de 6×6, et un chemin de terre sur la ligne du haut.
+func _paint_pond() -> void:
+	for y in 6:
+		for x in 6:
+			_ground.set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
+	for x in 6:
+		_ground.set_cell(Vector2i(x, 0), 0, Vector2i(5, 0))
+	for cell in [Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 3), Vector2i(3, 3)]:
+		_ground.set_cell(cell, 0, Vector2i(8, 0))
+
+
+func _solid_cells(layer: TileMapLayer) -> Array[Vector2i]:
+	var solid: Array[Vector2i] = []
+	for cell in layer.get_used_cells():
+		if layer.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0:
+			solid.append(cell)
+	solid.sort()
+	return solid
+
+
+func test_there_are_46_edge_combinations() -> void:
+	assert_eq(GroundDressing.edge_masks().size(), 46)
+
+
+func test_a_corner_only_counts_without_its_two_sides() -> void:
+	var masks := GroundDressing.edge_masks()
+	assert_has(masks, NE)
+	assert_has(masks, NE | SW)
+	assert_does_not_have(masks, N | NE, "le côté N recouvre déjà le coin NE")
+	assert_eq(GroundDressing.clean_mask(N | NE | SW), N | SW)
+
+
+func test_variant_depends_only_on_the_cell() -> void:
+	for cell in [Vector2i(0, 0), Vector2i(-7, 12), Vector2i(31, -4)]:
+		var variant := GroundDressing.variant_for(cell, 3)
+		assert_between(variant, 0, 3)
+		assert_eq(GroundDressing.variant_for(cell, 3), variant)
+
+
+func test_variants_are_spread() -> void:
+	var seen := {}
+	for y in 10:
+		for x in 10:
+			seen[GroundDressing.variant_for(Vector2i(x, y), 3)] = true
+	assert_eq(seen.size(), 4, "les 4 lignes (tile d'origine + 3 variantes) apparaissent")
+
+
+func test_dressing_keeps_terrains_and_collisions() -> void:
+	_paint_pond()
+	var solid_before := _solid_cells(_ground)
+	var config := GroundDressing.config_for(TILESET)
+	var terrains_before := {}
+	for cell in _ground.get_used_cells():
+		terrains_before[cell] = GroundDressing.terrain_at(_ground, cell, config)
+
+	GroundDressing.dress(_ground)
+
+	assert_eq(_solid_cells(_ground), solid_before, "l'eau bloque toujours, et seulement elle")
+	for cell: Vector2i in terrains_before:
+		assert_eq(GroundDressing.terrain_at(_ground, cell, config), terrains_before[cell])
+	assert_eq(GroundDressing.cells_of(_ground, "eau").size(), 4)
+
+
+func test_edge_layers_sit_above_the_ground_without_physics() -> void:
+	_paint_pond()
+	var layers := GroundDressing.dress(_ground)
+	assert_eq(layers.size(), 2, "ombre des berges + frange d'herbe (pas de sous-bois ici)")
+	for i in layers.size():
+		assert_eq(layers[i].get_index(), _ground.get_index() + 1 + i)
+		assert_false(layers[i].collision_enabled)
+		assert_eq(_solid_cells(layers[i]).size(), 0)
+
+
+func test_grass_fringes_the_pond_and_the_path() -> void:
+	_paint_pond()
+	var fringe := GroundDressing.dress(_ground)[1]
+	assert_eq(fringe.name, &"Bords_herbe")
+	# Case d'eau en haut à gauche de la mare : herbe au nord et à l'ouest.
+	assert_ne(fringe.get_cell_source_id(Vector2i(2, 2)), -1)
+	# Chemin du haut : l'herbe borde son côté sud.
+	assert_ne(fringe.get_cell_source_id(Vector2i(0, 0)), -1)
+	# Le pré lui-même n'a pas de bord.
+	assert_eq(fringe.get_cell_source_id(Vector2i(0, 4)), -1)

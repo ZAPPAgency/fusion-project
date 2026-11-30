@@ -4,7 +4,8 @@ extends Node2D
 ## d'avant le combat), crée l'ambiance et affiche le nom du lieu.
 ##
 ## Structure attendue de la scène :
-##   Ground (TileMapLayer) : le sol et les obstacles (eau, murs)
+##   Ground (TileMapLayer) : le sol et les obstacles (eau, murs) ; habillé au chargement
+##     (variantes, bords, ombres : voir GroundDressing)
 ##   Objects (Node2D, tri en Y) : arbres, maisons, PNJ, coffres, ennemis ; le joueur y est ajouté
 ##   Spawns (Node2D) : points d'arrivée (Marker2D) ; "start" = arrivée par défaut
 
@@ -21,11 +22,15 @@ extends Node2D
 func _ready() -> void:
 	GameState.current_map = scene_file_path
 	FxLibrary.add_night_ambience(self, ambience)
-	_add_atmosphere()
+	var ground_top: Node = _ground
+	for layer in GroundDressing.dress(_ground):
+		ground_top = layer
+	var look := _add_atmosphere(ground_top)
 
 	var player := Player.new()
 	player.position = _start_position()
 	_objects.add_child(player)
+	look.focus_node = player
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
 	player.set_camera_limits(Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size))
@@ -125,11 +130,12 @@ func _show_first_tip() -> void:
 		Tutorial.show_tip(&"map")
 
 
-## Ambiance du lieu, placée juste après le sol : la brume passe sous les personnages.
-func _add_atmosphere() -> void:
+## Ambiance du lieu, placée juste après le sol et ses bords : la brume passe sous les personnages.
+func _add_atmosphere(below: Node) -> Atmosphere:
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
 	var look := Atmosphere.new()
 	look.setup(atmosphere, Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size), _ground, fireflies)
 	add_child(look)
-	move_child(look, _ground.get_index() + 1)
+	move_child(look, below.get_index() + 1)
+	return look

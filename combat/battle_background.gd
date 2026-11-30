@@ -282,7 +282,8 @@ func _mist_band(layer: Node2D, rect: Rect2, density: float, noise_scale: Vector2
 	shader_material.set_shader_parameter("mist_color", Color(0.7, 0.75, 0.95))
 	shader_material.set_shader_parameter("mist_scale", noise_scale)
 	shader_material.set_shader_parameter("wind", wind)
-	shader_material.set_shader_parameter("detailed", Settings.quality == Settings.Quality.HIGH)
+	for key in Atmosphere.mist_detail():
+		shader_material.set_shader_parameter(key, Atmosphere.mist_detail()[key])
 	shader_material.set_shader_parameter("rect_size", rect.size)
 	shader_material.set_shader_parameter("fade_top", rect.size.y * 0.45)
 	shader_material.set_shader_parameter("fade_bottom", rect.size.y * 0.45)

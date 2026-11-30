@@ -1,0 +1,30 @@
+{
+	"_doc": "Config de valbrune_tiles.aseprite. Lu par tools/aseprite/export_tileset.lua, tools/build_tileset.gd et world/ground_dressing.gd. Colonnes de la ligne 0 = tiles posées dans les cartes ; lignes 1 à variant_rows = variantes de la même colonne ; edge_sets = bords composés à l'export (texture = colonne dont on prend la texture, -1 = ombre noire) ; edge_rules = sur quelles cases (on) poser un bord quand un voisin est d'un terrain de from.",
+	"tile_size": 32,
+	"columns": 12,
+	"variant_rows": 3,
+	"solid": [8, 9],
+	"terrains": {
+		"herbe": [0, 1, 2],
+		"sous_bois": [3, 4],
+		"terre": [5],
+		"chemin": [11],
+		"dalles": [6, 7],
+		"eau": [8],
+		"mur": [9],
+		"pont": [10]
+	},
+	"piece_rows": {"frange": 4, "ombre": 5},
+	"first_edge_row": 6,
+	"edge_sets": [
+		{"name": "ombre", "texture": -1, "pieces": "ombre"},
+		{"name": "herbe", "texture": 0, "pieces": "frange"},
+		{"name": "sous_bois", "texture": 3, "pieces": "frange"}
+	],
+	"edge_rules": [
+		{"set": "ombre", "on": ["dalles"], "from": ["mur"]},
+		{"set": "ombre", "on": ["eau"], "from": ["herbe", "sous_bois", "terre", "chemin", "pont"]},
+		{"set": "herbe", "on": ["terre", "eau"], "from": ["herbe"]},
+		{"set": "sous_bois", "on": ["chemin", "eau"], "from": ["sous_bois"]}
+	]
+}

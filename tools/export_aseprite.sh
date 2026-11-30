@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# Réexporte tous les fichiers .aseprite de assets/ en PNG, puis reconstruit les animations Godot.
+# Réexporte tous les fichiers .aseprite de assets/ en PNG, puis reconstruit les ressources Godot.
 #
-# Chaque tag d'un fichier .aseprite devient une bande horizontale <tag>.png dans le même dossier
-# (ex. le tag "Idle" de assets/sprites/aldric/aldric.aseprite → assets/sprites/aldric/Idle.png).
+# - Sprites : chaque tag devient une bande horizontale <tag>.png dans le même dossier
+#   (ex. le tag "Idle" de assets/sprites/aldric/aldric.aseprite → assets/sprites/aldric/Idle.png),
+#   puis tools/build_sprite_frames.gd refait les animations.
+# - Tilesets (assets/tilesets/<nom>.aseprite + <nom>.json) : <nom>.png, <nom>_n.png (relief),
+#   tiles de bord composées (tools/aseprite/export_tileset.lua), puis tools/build_tileset.gd
+#   refait <nom>.tres.
 #
 # Usage : tools/export_aseprite.sh            (depuis la racine du projet)
 #         tools/export_aseprite.sh <fichier.aseprite>...   (seulement ces fichiers)
@@ -24,11 +28,17 @@ fi
 for file in "${files[@]}"; do
 	dir="${OUT_DIR:-$(dirname "$file")}"
 	mkdir -p "$dir"
-	count=$("$ASEPRITE" -b "$file" --script-param dir="$dir" --script tools/aseprite/export_strips.lua | wc -l)
-	echo "$file → $((count)) bandes"
+	if [[ "$file" == assets/tilesets/* ]]; then
+		"$ASEPRITE" -b "$file" --script-param dir="$dir" --script tools/aseprite/export_tileset.lua > /dev/null
+		echo "$file → tileset + relief"
+	else
+		count=$("$ASEPRITE" -b "$file" --script-param dir="$dir" --script tools/aseprite/export_strips.lua | wc -l)
+		echo "$file → $((count)) bandes"
+	fi
 done
 
 if [ -z "${OUT_DIR:-}" ]; then
 	"$GODOT" --headless --path . --import > /dev/null 2>&1
 	"$GODOT" --headless --path . -s tools/build_sprite_frames.gd 2>&1 | grep -E "sprite_frames|ERREUR" || true
+	"$GODOT" --headless --path . -s tools/build_tileset.gd 2>&1 | grep -E "tileset|ERREUR" || true
 fi

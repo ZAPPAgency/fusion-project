@@ -43,6 +43,19 @@ La durée de chaque image se règle dans Aseprite (clic droit sur une image de l
 
 Ne pas modifier les PNG directement : le prochain export les écraserait. Pour importer un nouveau pack en bandes PNG, voir `tools/aseprite/import_strips.lua`.
 
+### Tiles des cartes
+
+Source : `assets/tilesets/valbrune_tiles.aseprite`, décrit par `valbrune_tiles.json` (même nom), toutes les cases en 32×32.
+- Calque `couleur` : ce qu'on voit. Calque `relief` (caché) : la hauteur en gris, clair = haut. L'export en tire une normal map, et c'est grâce à elle que la lumière des lanternes accroche les pavés, les briques ou l'herbe.
+- Ligne 1 : les tiles posées dans les cartes. Ne pas déplacer ses colonnes, les cartes y renvoient.
+- Lignes 2 à 4 : les variantes de chaque tile. Le jeu les répartit seul sur les cartes au chargement.
+- Ligne 5 : les 8 pièces de frange (N, E, S, O, puis les coins NE, SE, SO, NO), en masque blanc. Elles découpent les bords où l'herbe ou le sous-bois débordent sur la terre et l'eau.
+- Ligne 6 : les 8 pièces d'ombre de contact, posées au pied des murs et le long des berges.
+
+`tools/export_aseprite.sh` compose toutes les tiles de bord à partir de ces pièces, puis reconstruit `valbrune_tiles.tres`. Retoucher l'herbe ou une pièce suffit : toutes les transitions suivent. Les règles (quel terrain déborde sur lequel, quelles colonnes bloquent le passage) sont dans le `.json`. Les cartes elles-mêmes ne changent pas : variantes, bords et ombres sont posés au chargement (`world/ground_dressing.gd`), sans toucher aux collisions.
+
+La brume (`fx/shaders/mist.gdshader`) et les effets d'écran (flou de profondeur et voile de distance, `fx/shaders/hd2d_screen.gdshader`) se règlent par lieu dans `Atmosphere.PRESETS` (`fx/atmosphere.gd`).
+
 ## Changer le nom du jeu
 
 Le nom provisoire est « Fusion Project ». Pour mettre le nom définitif :
