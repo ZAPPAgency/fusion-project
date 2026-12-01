@@ -1,5 +1,18 @@
 {
-	"house": [100],
+	"house_red": [100],
 	"house_green": [100],
-	"inn": [100]
+	"inn_blue": [100],
+	"house_blue": [100],
+	"small_red": [100],
+	"small_green": [100],
+	"small_blue": [100],
+	"long_red": [100],
+	"long_green": [100],
+	"long_blue": [100],
+	"two_storey_red": [100],
+	"two_storey_green": [100],
+	"two_storey_blue": [100],
+	"gable_red": [100],
+	"gable_green": [100],
+	"gable_blue": [100]
 }
