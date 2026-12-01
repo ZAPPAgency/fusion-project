@@ -1,11 +1,11 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/aldric/Attack1.png" id="1_s820f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/aldric/Attack2.png" id="2_u2lu2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/aldric/Death.png" id="3_0i5vn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/aldric/Take Hit.png" id="4_hfksd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/aldric/Idle.png" id="5_3esld"]
-[ext_resource type="Texture2D" path="res://assets/sprites/aldric/Run.png" id="6_lud5l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aldric/attack1.png" id="1_s820f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aldric/attack2.png" id="2_u2lu2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aldric/death.png" id="3_0i5vn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aldric/take_hit.png" id="4_hfksd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aldric/idle.png" id="5_3esld"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aldric/run.png" id="6_lud5l"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6xg0c"]
 atlas = ExtResource("1_s820f")

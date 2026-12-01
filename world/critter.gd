@@ -2,7 +2,7 @@ class_name Critter
 extends Node2D
 ## Petit animal décoratif (écureuil, lapin, daim) : il flâne ou broute, file à travers le
 ## chemin, et s'enfuit quand le héros approche. Pas de collision : il passe entre les troncs.
-## Les sprites viennent de assets/props/<animal>/<animal>.aseprite (tags Course, Arret, Marche).
+## Les sprites viennent de assets/props/<animal>/<animal>.aseprite (tags run, idle, walk).
 ## Il disparaît une fois loin du héros (voir CritterSpawner, qui en fait apparaître d'autres).
 
 enum Kind { ECUREUIL, LAPIN, DAIM }
@@ -11,11 +11,11 @@ enum Kind { ECUREUIL, LAPIN, DAIM }
 ## distance de fuite, et animations (tag → images par seconde).
 const KINDS := {
 	Kind.ECUREUIL: {"folder": "ecureuil", "frame": Vector2(18, 16), "foot": Vector2(9, 14),
-		"walk": 0.0, "run": 95.0, "flee": 70.0, "anims": {"Course": 14.0, "Arret": 2.5}},
+		"walk": 0.0, "run": 95.0, "flee": 70.0, "anims": {"run": 14.0, "idle": 2.5}},
 	Kind.LAPIN: {"folder": "lapin", "frame": Vector2(18, 16), "foot": Vector2(9, 14),
-		"walk": 0.0, "run": 80.0, "flee": 80.0, "anims": {"Course": 11.0, "Arret": 2.0}},
+		"walk": 0.0, "run": 80.0, "flee": 80.0, "anims": {"run": 11.0, "idle": 2.0}},
 	Kind.DAIM: {"folder": "daim", "frame": Vector2(48, 44), "foot": Vector2(24, 41),
-		"walk": 22.0, "run": 120.0, "flee": 120.0, "anims": {"Marche": 6.0, "Course": 12.0, "Arret": 1.6}},
+		"walk": 22.0, "run": 120.0, "flee": 120.0, "anims": {"walk": 6.0, "run": 12.0, "idle": 1.6}},
 }
 const FORGET_DISTANCE := 520.0  ## Au-delà, l'animal disparaît (hors de vue depuis longtemps)
 
@@ -75,10 +75,10 @@ func _process(delta: float) -> void:
 	if not _fleeing and away.length() < config.flee:
 		_fleeing = true  # le héros est trop près : il détale à l'opposé, un peu de biais
 		_target = global_position + away.normalized().rotated(_rng.randf_range(-0.6, 0.6)) * 400.0
-		_play(&"Course")
+		_play(&"run")
 	_timer -= delta
 	var speed: float = config.run if _fleeing else config.walk
-	if _sprite.animation == &"Course" and not _fleeing:
+	if _sprite.animation == &"run" and not _fleeing:
 		speed = config.run * 0.8  # petite course de l'écureuil ou du lapin
 	if speed > 0.0 and global_position.distance_to(_target) > 2.0:
 		var step := (_target - global_position).normalized() * speed * delta
@@ -96,14 +96,14 @@ func _next_action() -> void:
 	var config: Dictionary = KINDS[kind]
 	var reach := 120.0 if kind == Kind.DAIM else 70.0
 	_target = (global_position + Vector2(_rng.randf_range(-reach, reach), _rng.randf_range(-reach, reach) * 0.6)).clamp(area.position, area.end)
-	_play(&"Marche" if config.walk > 0.0 else &"Course")
+	_play(&"walk" if config.walk > 0.0 else &"run")
 	_timer = 6.0
 
 
 func _rest() -> void:
 	_target = global_position
 	_timer = _rng.randf_range(1.5, 4.5)
-	_play(&"Arret")
+	_play(&"idle")
 
 
 func _play(animation: StringName) -> void:

@@ -5,8 +5,8 @@ extends StaticBody2D
 ## L'origine est au pied du tronc ; seul le tronc bloque. Il se balance au vent et s'efface
 ## quand le héros passe derrière (voir Foliage).
 
-const SHEET := preload("res://assets/props/sapin/Clair.png")
-const SHEET_DARK := preload("res://assets/props/sapin/Sombre.png")
+const SHEET := preload("res://assets/props/sapin/light.png")
+const SHEET_DARK := preload("res://assets/props/sapin/dark.png")
 const FRAME := Vector2(64, 104)
 const ORIGIN := Vector2(32, 100)  ## Pied du tronc dans une image
 const HEIGHTS: Array[float] = [58, 64, 70, 78, 86, 96]  ## Hauteur dessinée de chaque image

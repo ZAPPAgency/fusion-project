@@ -39,7 +39,7 @@ En combat : F1 change la difficulté, F2 calibre la latence.
 
 Les sprites et icônes ont leur source dans un fichier `.aseprite` rangé avec leurs PNG (ex. `assets/sprites/aldric/aldric.aseprite`). Chaque tag est une animation.
 
-1. Ouvrir le `.aseprite` dans Aseprite, retoucher, enregistrer. Ne pas renommer les tags : un tag `Idle` produit `Idle.png`, que lit `sprite.json`.
+1. Ouvrir le `.aseprite` dans Aseprite, retoucher, enregistrer. Ne pas renommer les tags : un tag `idle` produit `idle.png`, que lit `sprite.json`. Les tags sont en anglais, en minuscules avec des `_` (`take_hit`, `blow_candle`).
 2. Lancer `tools/export_aseprite.sh` : réécrit les PNG de chaque tag et `durations.json`, puis reconstruit les `sprite_frames.tres`.
 
 La durée de chaque image se règle dans Aseprite (clic droit sur une image de la timeline → Frame Properties, ou plusieurs images sélectionnées à la fois). C'est elle que le jeu utilise, QTE compris : le délai avant l'image d'impact (`impact_frame` dans `sprite.json`) suit les durées. Tenir l'image d'armement plus longtemps rend une attaque plus lisible, passer vite sur le geste la rend plus nerveuse. Dans `sprite.json`, `"speed"` accélère ou ralentit une animation entière (ex. `1.4`), et `"fps"` ne sert qu'aux animations sans fichier Aseprite.
@@ -49,10 +49,11 @@ Ne pas modifier les PNG directement : le prochain export les écraserait. Pour i
 ### Décors
 
 Sapins, lanternes et maisons : `assets/props/<décor>/<décor>.aseprite`, exportés comme les sprites (un tag = une bande de PNG).
-- Calque `lumiere` : ce qui brille (flamme, fenêtres, enseigne). Il est exporté à part (`<tag>_lumiere.png`) et le jeu le dessine en couleurs > 1, pour qu'il rayonne avec le glow.
-- `sapin` : tags `Clair` (village) et `Sombre` (forêt), 6 tailles chacun. Chaque sapin d'une carte prend l'image dont la hauteur est la plus proche de son `height`.
+- Calque `glow` : ce qui brille (flamme, fenêtres, enseigne). Il est exporté à part (`<tag>_glow.png`) et le jeu le dessine en couleurs > 1, pour qu'il rayonne avec le glow.
+- Calques dont le nom commence par `#` : jamais exportés en image (repères, croquis). Le calque caché `#markers` place des repères en aplats de couleur pure sur la 1re image de chaque tag : bleu `#0000ff` = fenêtre, rouge `#ff0000` = haut du conduit de cheminée, vert `#00ff00` = pied, jaune `#ffff00` = porte. L'export les écrit dans `markers.json` ; le jeu y lit où allumer les fenêtres et d'où sort la fumée. Déplacer une fenêtre dans le dessin = déplacer son aplat bleu, puis réexporter.
+- `sapin` : tags `light` (village) et `dark` (forêt), 6 tailles chacun. Chaque sapin d'une carte prend l'image dont la hauteur est la plus proche de son `height`.
 - `lanterne` : 4 images pour la flamme qui bouge.
-- `maison` : un tag par modèle (`Maison`, `Maison_verte`, `Auberge`), choisi par `style` sur chaque maison de la carte.
+- `maison` : un tag par modèle (`house`, `house_green`, `inn`), choisi par `style` sur chaque maison de la carte. Repères dans `#markers` (`tools/aseprite/gen/maison_markers.lua` les recrée).
 
 Garder les pieds des objets au même endroit dans l'image (bas du cadre moins 3 à 5 pixels) : c'est le point posé sur la carte, et les collisions, la lumière et la fumée sont placées par rapport à lui.
 

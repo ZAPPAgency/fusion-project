@@ -1,5 +1,5 @@
 {
-	"Maison": [100],
-	"Maison_verte": [100],
-	"Auberge": [100]
+	"house": [100],
+	"house_green": [100],
+	"inn": [100]
 }

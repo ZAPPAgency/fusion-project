@@ -1,12 +1,12 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Attack.png" id="1_jdu21"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Attack2.png" id="2_kk0cu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Attack3.png" id="3_aq8dq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Death.png" id="4_rbnut"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Take Hit.png" id="5_nu0oe"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Idle.png" id="6_54alx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/Run.png" id="7_7tg24"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/attack.png" id="1_jdu21"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/attack2.png" id="2_kk0cu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/attack3.png" id="3_aq8dq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/death.png" id="4_rbnut"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/take_hit.png" id="5_nu0oe"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/idle.png" id="6_54alx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gobelin_lancier/run.png" id="7_7tg24"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4mqss"]
 atlas = ExtResource("1_jdu21")
