@@ -1,11 +1,11 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/Attack1.png" id="1_i3mtx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/Attack2.png" id="2_ia2nr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/Death.png" id="3_6rsuv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/Hit.png" id="4_ueecx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/Idle.png" id="5_dhr1x"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/Run.png" id="6_18c35"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/attack1.png" id="1_i3mtx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/attack2.png" id="2_ia2nr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/death.png" id="3_6rsuv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/hit.png" id="4_ueecx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/idle.png" id="5_dhr1x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ysolde/run.png" id="6_18c35"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mxnig"]
 atlas = ExtResource("1_i3mtx")

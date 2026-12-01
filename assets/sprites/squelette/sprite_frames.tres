@@ -1,13 +1,13 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Attack.png" id="1_cc3g6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Attack2.png" id="2_6dfo1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Attack3.png" id="3_g8d0g"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Shield.png" id="4_qwdwe"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Death.png" id="5_r4msu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Take Hit.png" id="6_bhsdi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Idle.png" id="7_hncvy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/squelette/Walk.png" id="8_wujwa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/attack.png" id="1_cc3g6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/attack2.png" id="2_6dfo1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/attack3.png" id="3_g8d0g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/shield.png" id="4_qwdwe"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/death.png" id="5_r4msu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/take_hit.png" id="6_bhsdi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/idle.png" id="7_hncvy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/squelette/walk.png" id="8_wujwa"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4apms"]
 atlas = ExtResource("1_cc3g6")

@@ -9,9 +9,9 @@ enum Style { MAISON, MAISON_VERTE, AUBERGE }
 
 ## Un tag de maison.aseprite par modèle, et la largeur de sa façade.
 const STYLES := {
-	Style.MAISON: {"tag": "Maison", "width": 80.0},
-	Style.MAISON_VERTE: {"tag": "Maison_verte", "width": 80.0},
-	Style.AUBERGE: {"tag": "Auberge", "width": 96.0},
+	Style.MAISON: {"tag": "house", "width": 80.0},
+	Style.MAISON_VERTE: {"tag": "house_green", "width": 80.0},
+	Style.AUBERGE: {"tag": "inn", "width": 96.0},
 }
 const FRAME := Vector2(128, 100)
 const ORIGIN := Vector2(64, 95)  ## Milieu du bas de la façade dans l'image
@@ -102,7 +102,7 @@ func _process(_delta: float) -> void:
 func _load_textures() -> void:
 	var tag: String = STYLES[style].tag
 	_texture = load("res://assets/props/maison/%s.png" % tag)
-	_glow = load("res://assets/props/maison/%s_lumiere.png" % tag)
+	_glow = load("res://assets/props/maison/%s_glow.png" % tag)
 
 
 func _draw() -> void:

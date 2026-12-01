@@ -5,8 +5,8 @@ extends StaticBody2D
 ## lumière chaude qui vacille, la flamme bouge ; quelques papillons de nuit tournent autour
 ## (pas en qualité basse).
 
-const SHEET := preload("res://assets/props/lanterne/Lanterne.png")
-const GLOW := preload("res://assets/props/lanterne/Lanterne_lumiere.png")  ## Verre et flamme
+const SHEET := preload("res://assets/props/lanterne/lantern.png")
+const GLOW := preload("res://assets/props/lanterne/lantern_glow.png")  ## Verre et flamme
 const FRAME := Vector2(16, 56)
 const ORIGIN := Vector2(8, 53)  ## Pied du poteau dans une image
 const FRAMES := 4

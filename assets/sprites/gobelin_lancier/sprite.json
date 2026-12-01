@@ -1,11 +1,11 @@
 {
 	"animations": {
-		"idle": {"source": "Idle.png", "loop": true},
-		"run": {"source": "Run.png", "loop": true},
-		"attack1": {"source": "Attack.png", "impact_frame": 6},
-		"attack2": {"source": "Attack2.png", "impact_frame": 6},
-		"attack3": {"source": "Attack3.png", "impact_frame": 10},
-		"hurt": {"source": "Take Hit.png"},
-		"death": {"source": "Death.png"}
+		"idle": {"source": "idle.png", "loop": true},
+		"run": {"source": "run.png", "loop": true},
+		"attack1": {"source": "attack.png", "impact_frame": 6},
+		"attack2": {"source": "attack2.png", "impact_frame": 6},
+		"attack3": {"source": "attack3.png", "impact_frame": 10},
+		"hurt": {"source": "take_hit.png"},
+		"death": {"source": "death.png"}
 	}
 }

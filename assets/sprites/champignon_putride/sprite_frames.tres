@@ -1,12 +1,12 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Attack.png" id="1_xu7ac"]
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Attack2.png" id="2_72ahn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Attack3.png" id="3_qem0s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Death.png" id="4_dm7u2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Take Hit.png" id="5_mhnsp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Idle.png" id="6_e77ln"]
-[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/Run.png" id="7_fiotv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/attack.png" id="1_xu7ac"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/attack2.png" id="2_72ahn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/attack3.png" id="3_qem0s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/death.png" id="4_dm7u2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/take_hit.png" id="5_mhnsp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/idle.png" id="6_e77ln"]
+[ext_resource type="Texture2D" path="res://assets/sprites/champignon_putride/run.png" id="7_fiotv"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a3ind"]
 atlas = ExtResource("1_xu7ac")

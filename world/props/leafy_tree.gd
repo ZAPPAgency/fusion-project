@@ -8,8 +8,8 @@ extends StaticBody2D
 enum Species { CHENE, HETRE }
 
 const SHEETS := {
-	Species.CHENE: preload("res://assets/props/arbre/Chene.png"),
-	Species.HETRE: preload("res://assets/props/arbre/Hetre.png"),
+	Species.CHENE: preload("res://assets/props/arbre/oak.png"),
+	Species.HETRE: preload("res://assets/props/arbre/beech.png"),
 }
 const FRAME := Vector2(120, 144)
 const ORIGIN := Vector2(60, 138)  ## Pied du tronc dans une image

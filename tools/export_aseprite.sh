@@ -2,7 +2,8 @@
 # Réexporte tous les fichiers .aseprite de assets/ en PNG, puis reconstruit les ressources Godot.
 #
 # - Sprites : chaque tag devient une bande horizontale <tag>.png dans le même dossier
-#   (ex. le tag "Idle" de assets/sprites/aldric/aldric.aseprite → assets/sprites/aldric/Idle.png),
+#   (ex. le tag "idle" de assets/sprites/aldric/aldric.aseprite → assets/sprites/aldric/idle.png),
+#   calque "glow" à part (<tag>_glow.png), repères du calque "#markers" dans markers.json,
 #   puis tools/build_sprite_frames.gd refait les animations.
 # - Tilesets (assets/tilesets/<nom>.aseprite + <nom>.json) : <nom>.png, <nom>_n.png (relief),
 #   tiles de bord composées (tools/aseprite/export_tileset.lua), puis tools/build_tileset.gd
