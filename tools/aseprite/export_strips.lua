@@ -11,7 +11,8 @@
 -- de couleur pure par repère, exportés dans <dossier>/markers.json :
 --   {"<tag>": {"window": [[x, y, l, h], ...], "chimney": [...], "foot": [...], "door": [...]}}
 -- Couleurs : bleu #0000ff = fenêtre, rouge #ff0000 = haut du conduit de cheminée (d'où sort
--- la fumée), vert #00ff00 = pied (point posé sur la carte), jaune #ffff00 = porte,
+-- la fumée), vert #00ff00 = pied (point posé sur la carte), jaune #ffff00 = porte ou ouverture
+-- (bouche d'un foyer, dessus d'une enclume : là où se passe l'action),
 -- cyan #00ffff = emprise au sol (ce qui bloque le passage).
 -- Chaque tache d'une couleur donne un rectangle (en pixels de l'image), triés de gauche à droite.
 --

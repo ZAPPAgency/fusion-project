@@ -61,6 +61,29 @@ static func frame_at(folder: String, tag: String, time: float, loop := true) -> 
 	return times.size() - 1
 
 
+## Animations (SpriteFrames) des tags donnés, avec la durée de chaque image réglée dans
+## Aseprite. `looping` : tags qui tournent en boucle (les autres s'arrêtent à la fin).
+static func sprite_frames(folder: String, tags: Array[String], looping: Array[String] = []) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	for tag in tags:
+		var texture := strip(folder, tag)
+		if texture == null:
+			push_warning("%s : pas de bande pour le tag %s" % [folder, tag])
+			continue
+		var times := durations(folder, tag)
+		var size := Vector2(texture.get_width() / times.size(), texture.get_height())
+		frames.add_animation(tag)
+		frames.set_animation_speed(tag, 1.0)  # 1 image par seconde × durée en secondes
+		frames.set_animation_loop(tag, tag in looping)
+		for i in times.size():
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(Vector2(i * size.x, 0), size)
+			frames.add_frame(tag, atlas, times[i])
+	return frames
+
+
 ## Durée totale du tag, en secondes.
 static func length(folder: String, tag: String) -> float:
 	var total := 0.0

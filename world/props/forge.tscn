@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/forge_furnace.gd" id="1_furnace"]
+[ext_resource type="Script" path="res://world/props/forge_prop.gd" id="2_prop"]
+[ext_resource type="Script" path="res://world/props/hot_sword.gd" id="3_sword"]
+[ext_resource type="Script" path="res://world/blacksmith.gd" id="4_smith"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lane"]
+size = Vector2(96, 10)
+
+[node name="Forge" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Furnace" type="StaticBody2D" parent="."]
+script = ExtResource("1_furnace")
+
+[node name="Anvil" type="StaticBody2D" parent="."]
+position = Vector2(46, 6)
+script = ExtResource("2_prop")
+
+[node name="Sword" type="Node2D" parent="Anvil"]
+position = Vector2(1, -14)
+script = ExtResource("3_sword")
+
+[node name="Woodpile" type="StaticBody2D" parent="."]
+position = Vector2(-46, 2)
+script = ExtResource("2_prop")
+tag = "woodpile"
+
+[node name="AnvilSpot" type="Marker2D" parent="."]
+position = Vector2(31, 8)
+
+[node name="WoodSpot" type="Marker2D" parent="."]
+position = Vector2(-28, 8)
+
+[node name="HearthSpot" type="Marker2D" parent="."]
+position = Vector2(24, 8)
+
+[node name="Smith" type="StaticBody2D" parent="." node_paths=PackedStringArray("furnace", "anvil", "woodpile", "sword", "anvil_spot", "wood_spot", "hearth_spot")]
+position = Vector2(31, 8)
+script = ExtResource("4_smith")
+furnace = NodePath("../Furnace")
+anvil = NodePath("../Anvil")
+woodpile = NodePath("../Woodpile")
+sword = NodePath("../Anvil/Sword")
+anvil_spot = NodePath("../AnvilSpot")
+wood_spot = NodePath("../WoodSpot")
+hearth_spot = NodePath("../HearthSpot")
+speaker = "NPC_SMITH"
+lines = Array[String](["DLG_SMITH_1"])
+opens_forge = true
+
+[node name="Lane" type="StaticBody2D" parent="."]
+position = Vector2(2, 8)
+
+[node name="Shape" type="CollisionShape2D" parent="Lane"]
+shape = SubResource("RectangleShape2D_lane")
