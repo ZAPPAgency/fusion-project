@@ -5,7 +5,8 @@ extends Node2D
 ##
 ## Structure attendue de la scène :
 ##   Ground (TileMapLayer) : le sol et les obstacles (eau, murs) ; habillé au chargement
-##     (variantes, bords, ombres : voir GroundDressing)
+##     (variantes, bords, ombres, sol organique, détails semés : voir GroundDressing,
+##     GroundPainter et GroundDecor)
 ##   Objects (Node2D, tri en Y) : arbres, maisons, PNJ, coffres, ennemis ; le joueur y est ajouté
 ##   Spawns (Node2D) : points d'arrivée (Marker2D) ; "start" = arrivée par défaut
 
@@ -24,11 +25,18 @@ func _ready() -> void:
 	var outdoor: bool = Atmosphere.PRESETS[atmosphere].outdoor
 	FxLibrary.add_night_ambience(self, ambience, not outdoor)
 	_ground.z_index = GroundDressing.GROUND_Z
-	var ground_top: Node = _ground
-	for layer in GroundDressing.dress(_ground):
-		ground_top = layer
+	var edges := GroundDressing.dress(_ground, GroundPainter.supported())
+	var ground_top: Node = edges.back() if not edges.is_empty() else get_node_or_null(^"SolOrganique")
+	if ground_top == null:
+		ground_top = _ground
+	var details := GroundDecor.create(_ground, _objects, ground_top)
+	if details:
+		ground_top = details
 	Weather.outdoor = outdoor
 	GroundDressing.publish_surface_mask(_ground, outdoor)
+	var painter := get_node_or_null(^"SolOrganique") as GroundPainter
+	if painter:
+		painter.publish_surface(outdoor)
 	var look := _add_atmosphere(ground_top)
 
 	var player := Player.new()
@@ -39,7 +47,9 @@ func _ready() -> void:
 	_add_critters(look.area)
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
-	player.set_camera_limits(Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size))
+	var bounds := Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size)
+	_add_map_walls(bounds)
+	player.set_camera_limits(bounds)
 	_play_autoplay(player)
 
 	if GameState.player_position == null:
@@ -115,6 +125,26 @@ func _show_map_name() -> void:
 	tween.tween_interval(1.6)
 	tween.tween_property(label, "modulate:a", 0.0, 0.8)
 	tween.tween_callback(layer.queue_free)
+
+
+## Murs invisibles tout autour de la carte : on ne sort que par les sorties (Exits), jamais
+## hors de l'écran (la caméra s'arrête au bord de la carte, le héros disparaîtrait).
+func _add_map_walls(bounds: Rect2) -> void:
+	var walls := StaticBody2D.new()
+	walls.name = "BordsCarte"
+	const THICKNESS := 64.0
+	for rect in [
+			Rect2(bounds.position.x - THICKNESS, bounds.position.y - THICKNESS, bounds.size.x + THICKNESS * 2, THICKNESS),
+			Rect2(bounds.position.x - THICKNESS, bounds.end.y, bounds.size.x + THICKNESS * 2, THICKNESS),
+			Rect2(bounds.position.x - THICKNESS, bounds.position.y, THICKNESS, bounds.size.y),
+			Rect2(bounds.end.x, bounds.position.y, THICKNESS, bounds.size.y)]:
+		var shape := RectangleShape2D.new()
+		shape.size = rect.size
+		var collision := CollisionShape2D.new()
+		collision.shape = shape
+		collision.position = rect.get_center()
+		walls.add_child(collision)
+	add_child(walls)
 
 
 ## Démo (`-- --autoplay`) : le joueur suit le chemin défini par les marqueurs "auto_1", "auto_2"...

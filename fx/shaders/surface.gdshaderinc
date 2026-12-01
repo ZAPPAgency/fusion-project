@@ -3,35 +3,34 @@
 // surface_mask : un pixel par case de la carte (GroundDressing.publish_surface_mask) ;
 //   rouge = eau, vert = sol où des flaques peuvent se former (terre, chemins, dalles dehors).
 // surface_mask_rect : coin haut-gauche et taille de la carte, en pixels du monde.
+// surface_paint : le même masque au pixel près, d'après le sol organique (GroundPainter) :
+//   les rives arrondies y sont, l'eau s'arrête où s'arrête l'eau dessinée ;
+//   surface_paint_on = 1 quand il existe (sinon on lit surface_mask, case par case).
 // weather_rain, weather_wetness : météo (autoload Weather), de 0 à 1.
 
 global uniform float weather_rain;
 global uniform float weather_wetness;
 global uniform sampler2D surface_mask : filter_linear;
 global uniform vec4 surface_mask_rect;
+global uniform sampler2D surface_paint : filter_nearest;
+global uniform float surface_paint_on;
 global uniform float daylight;  // DayCycle : 0 la nuit, 1 en plein jour
 global uniform vec3 light_color;  // soleil ou lune
 
 const float SURFACE_TILE = 32.0;
 
-float s_hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+#include "res://fx/shaders/noise.gdshaderinc"
+
+vec2 surface_uv(vec2 world) {
+	return (world - surface_mask_rect.xy + 0.5) / surface_mask_rect.zw;
 }
 
-vec2 s_hash2(vec2 p) {
-	return vec2(s_hash(p), s_hash(p + 19.19));
-}
-
-float s_noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(s_hash(i), s_hash(i + vec2(1.0, 0.0)), f.x),
-		mix(s_hash(i + vec2(0.0, 1.0)), s_hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
-// 1 sur une case d'eau, 0 ailleurs (case par case, sans flou).
+// 1 sur l'eau, 0 ailleurs (au pixel près avec le sol organique, sinon case par case).
 float water_at(vec2 world) {
+	if (surface_paint_on > 0.5) {
+		vec2 uv = surface_uv(world);
+		return uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 ? 0.0 : step(0.5, texture(surface_paint, uv).r);
+	}
 	vec2 cell = floor((world - surface_mask_rect.xy) / SURFACE_TILE);
 	vec2 cells = surface_mask_rect.zw / SURFACE_TILE;
 	if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= cells.x || cell.y >= cells.y) {
@@ -42,6 +41,14 @@ float water_at(vec2 world) {
 
 // Sol propice aux flaques, adouci entre les cases (les flaques ne s'arrêtent pas net au bord).
 float puddle_ground(vec2 world) {
+	if (surface_paint_on > 0.5) {
+		// Adouci sur quelques pixels : les flaques s'arrêtent au bord de l'herbe, sans couper net.
+		vec2 px = 1.0 / surface_mask_rect.zw;
+		vec2 uv = surface_uv(world);
+		return (texture(surface_paint, uv).g * 2.0 + texture(surface_paint, uv + vec2(3.0, 0.0) * px).g
+			+ texture(surface_paint, uv - vec2(3.0, 0.0) * px).g + texture(surface_paint, uv + vec2(0.0, 3.0) * px).g
+			+ texture(surface_paint, uv - vec2(0.0, 3.0) * px).g) / 6.0;
+	}
 	return texture(surface_mask, (world - surface_mask_rect.xy) / surface_mask_rect.zw).g;
 }
 

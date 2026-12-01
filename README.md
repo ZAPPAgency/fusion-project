@@ -58,6 +58,15 @@ Sapins, lanternes et maisons : `assets/props/<décor>/<décor>.aseprite`, export
 
 Garder les pieds des objets au même endroit dans l'image (bas du cadre moins 3 à 5 pixels) : c'est le point posé sur la carte, et les collisions, la lumière et la fumée sont placées par rapport à lui.
 
+### Sol des cartes
+
+Les cartes se peignent en tiles de 32 px dans l'éditeur (`Ground`, tileset `assets/tilesets/valbrune_tiles`), mais le jeu ne montre pas la grille : au chargement, le sol est redessiné une fois par `fx/shaders/ground_paint.gdshader` (`world/ground_painter.gd`).
+- Bords arrondis et ondulés, chemins de largeur variable, herbe qui dépasse en brins sur la terre, transitions tramées entre deux terres, rives arrondies (l'eau ne s'écarte jamais de plus de 13 px du bord des cases : on ne marche pas sur de l'eau dessinée), grandes taches de teinte tramées.
+- Pour un chemin ou une rive qui tourne, peindre des cases en escalier (toujours reliées par un côté, pas seulement par un coin) : l'arrondi fait la courbe. Un chemin d'une case reste continu.
+- Réglages par terrain dans le bloc `"paint"` du `.json` du tileset (priorité à un bord, ondulation, teintes, taille des taches de texture `patch` : plus grand = sol plus uni). Les dalles (`grid`) gardent exactement le dessin de la carte ; murs et pont ne sont jamais recouverts.
+- Détails semés (`world/ground_decor.gd`) : cailloux, pierres plates, touffes, fleurs, trèfle, feuilles mortes, champignons, brindilles, terre nue. Dessins : `assets/props/sol/sol.aseprite` (une image = une variante, générés par `tools/aseprite/gen/sol.lua`) ; densités par terrain dans le bloc `"decor"` du `.json`. Ils évitent les maisons, le pied des objets et les bords de terrain. Les touffes et les fleurs se couchent au vent comme les arbres (`fx/shaders/grass_sway.gdshader`, même vent `wind_strength`).
+- Aperçu sans lancer le jeu : `Godot --path . -s tools/preview_ground.gd -- --map=res://world/maps/village.tscn --out=<dossier>` (options `--at=x,y`, `--hour=`, `--wet=1`).
+
 ### Tiles des cartes
 
 Source : `assets/tilesets/valbrune_tiles.aseprite`, décrit par `valbrune_tiles.json` (même nom), toutes les cases en 32×32.
