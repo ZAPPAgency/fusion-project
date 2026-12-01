@@ -228,6 +228,7 @@ height = 56.808975
 
 [node name="House1" parent="Objects" unique_id=1740395669 instance=ExtResource("5_txooa")]
 position = Vector2(208, 192)
+inhabitant = 1
 
 [node name="@StaticBody2D@59" type="StaticBody2D" parent="Objects" unique_id=258044257]
 position = Vector2(368, 188)
@@ -384,6 +385,8 @@ height = 65.72344
 
 [node name="House4" parent="Objects" unique_id=905040749 instance=ExtResource("5_txooa")]
 position = Vector2(176, 512)
+inhabitant = 2
+silhouette_window = 1
 
 [node name="@StaticBody2D@89" type="StaticBody2D" parent="Objects" unique_id=1031321039]
 position = Vector2(1011.08746, 508)

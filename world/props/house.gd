@@ -16,8 +16,15 @@ extends StaticBody2D
 
 signal house_lit  ## La bougie vient d'être allumée (point d'accroche pour le son)
 signal lights_out  ## La maison vient de s'éteindre (bougie soufflée, habitants couchés)
+signal candle_blown  ## L'habitant vient de souffler la bougie (silhouette au sol, point d'accroche pour le son)
 
 enum Style { MAISON, MAISON_VERTE, AUBERGE }
+## Ombre de l'habitant dans la tache de lumière d'une fenêtre.
+enum Inhabitant {
+	NONE,  ## Personne devant la fenêtre ; la lumière s'éteint en fondu au coucher
+	EAT,  ## Mange à table le soir, puis souffle la bougie au coucher
+	CANDLE,  ## Pas d'ombre le soir ; au coucher on le voit souffler la bougie
+}
 
 const FOLDER := "maison"
 ## Un tag de maison.aseprite par modèle.
@@ -28,6 +35,7 @@ const TAGS := {
 }
 const HALO_FOLDER := "halo_bougie"
 const SNAP_HOURS := 0.2  ## Saut d'heure plus grand (F5, curseur) : on passe directement au nouvel état
+const BLOW_FRAME := 6  ## Image de « blow_candle » (fenetre_sol.aseprite) où la flamme est soufflée
 
 @export var style := Style.MAISON:
 	set(value):
@@ -54,6 +62,11 @@ const SNAP_HOURS := 0.2  ## Saut d'heure plus grand (F5, curseur) : on passe dir
 @export_range(0.0, 1.0) var flicker := 0.35  ## Vacillement de la bougie
 @export_range(0.1, 10.0) var fade_in := 1.2  ## Secondes pour s'allumer
 @export_range(0.1, 10.0) var fade_out := 1.8  ## Secondes pour s'éteindre
+
+@export_group("Habitant")
+@export var inhabitant := Inhabitant.NONE  ## Ombre projetée au sol par l'habitant
+@export var silhouette_window := 0  ## Fenêtre où on le voit (0 = la plus à gauche)
+@export_range(0.1, 5.0) var blow_fade := 0.7  ## Secondes pour que la flamme meure une fois soufflée
 
 @export_group("Fumée")
 @export_range(0.0, 3.0) var smoke_density := 1.0  ## Nombre de bouffées (1 = normal)
@@ -83,6 +96,9 @@ var _phase := 0.0
 var _on_screen := true
 var _smoke: ChimneySmoke
 var _fire := 0.0  ## Feu du foyer, lissé
+var _silhouette: WindowLight  ## Tache de lumière où passe l'ombre de l'habitant
+var _blowing := false  ## L'habitant est en train de souffler la bougie
+var _blown := false  ## Elle est soufflée : la lumière meurt
 
 @onready var _light: PointLight2D = $InteriorLight
 @onready var _windows: Node2D = $Windows
@@ -138,12 +154,16 @@ func _layout() -> void:
 	shape.size = base.size
 	_collision.shape = shape
 	_collision.position = base.get_center()
-	for window in _marker_list(&"window"):
+	var windows := _marker_list(&"window")
+	for i in windows.size():
 		var patch := WindowLight.new()
-		patch.position = Vector2(window.get_center().x, 1.0)
+		patch.position = Vector2(windows[i].get_center().x, 1.0)
 		patch.color = ground_color
 		patch.strength = ground_glow
 		_windows.add_child(patch)
+		if inhabitant != Inhabitant.NONE and i == clampi(silhouette_window, 0, windows.size() - 1):
+			_silhouette = patch
+	_evening_animation()
 	var chimney := _marker(&"chimney")
 	_chimney.position = Vector2(chimney.get_center().x, chimney.position.y)
 	var radius := FxLibrary.light_texture().get_width() * light_range / 2.0
@@ -164,13 +184,26 @@ func _update(delta: float) -> void:
 	if lit != _lit:
 		_lit = lit
 		if lit:
+			_evening_animation()
 			house_lit.emit()
+		elif _silhouette and not jumped and level > 0.5:
+			# L'habitant va souffler la bougie : la lumière reste jusqu'à son souffle.
+			_blowing = true
+			_silhouette.looping = false
+			_silhouette.animation = &"blow_candle"
 		else:
 			lights_out.emit()
-	var target := 1.0 if _lit else 0.0
+	if _blowing and not _blown and _silhouette.current_frame() >= BLOW_FRAME:
+		_blown = true
+		candle_blown.emit()
+		lights_out.emit()
+	var target := 1.0 if _lit or (_blowing and not _blown) else 0.0
 	var fire := schedule.fire_level(DayCycle.hour, DayCycle.day)
 	if jumped:
 		level = target
+		_blowing = false
+		_blown = false
+		_evening_animation()
 		_fire = fire
 		_smoke.fire = _fire
 		_smoke.warm_up()
@@ -178,7 +211,12 @@ func _update(delta: float) -> void:
 	_smoke.fire = _fire
 	_smoke.active = _on_screen
 	if level != target and not jumped:
-		level = move_toward(level, target, delta / (fade_in if target > level else fade_out))
+		var fade := blow_fade if _blown else (fade_in if target > level else fade_out)
+		level = move_toward(level, target, delta / fade)
+	if _blowing and level == 0.0:
+		_blowing = false
+		_blown = false
+		_evening_animation()
 
 	# Vacillement : plus fort pendant que la flamme prend ou meurt.
 	var unsteady := 1.0 + 3.0 * (1.0 - absf(level * 2.0 - 1.0)) if level < 1.0 else 1.0
@@ -190,6 +228,8 @@ func _update(delta: float) -> void:
 	_light.energy = light_energy * shown
 	for patch: WindowLight in _windows.get_children():
 		patch.intensity = shown if _on_screen else 0.0
+		if level > 0.0:
+			patch.advance(delta)
 	# Redessin à chaque image seulement quand les fenêtres brillent (et une fois en s'éteignant).
 	var glowing := level > 0.0 and _on_screen
 	if glowing or _glow_drawn:
@@ -199,6 +239,13 @@ func _update(delta: float) -> void:
 
 
 ## Les fenêtres éclairées se voient moins en plein jour (lève-tôt à l'aube).
+## Animation de la tache où passe l'habitant pendant la soirée (repas, ou personne).
+func _evening_animation() -> void:
+	if _silhouette:
+		_silhouette.looping = true
+		_silhouette.animation = &"eat" if inhabitant == Inhabitant.EAT else &"lit"
+
+
 func _daylight_factor() -> float:
 	return lerpf(1.0, 0.35, DayCycle.daylight())
 
