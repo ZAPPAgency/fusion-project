@@ -1,67 +1,185 @@
 @tool
 class_name House
 extends StaticBody2D
-## Maison (assets/props/maison/maison.aseprite) : colombages, toit, cheminée qui fume,
-## fenêtres éclairées qui brillent. L'origine est au milieu du bas de la façade ;
-## toute la base bloque le passage.
+## Maison habitée (scène world/props/house.tscn, dessin assets/props/maison/maison.aseprite) :
+## colombages, toit, cheminée qui fume ; le soir, ses habitants allument une bougie : les
+## fenêtres s'éclairent et dessinent au sol une tache de lumière chaude qui vacille, puis tout
+## s'éteint quand ils vont se coucher. Chaque maison a ses propres heures (HouseSchedule).
+##
+## L'origine est le pied de la façade (repère « foot »). Fenêtres, cheminée et emprise au sol
+## viennent des repères du dessin (calque #markers → markers.json) : retoucher la maison dans
+## Aseprite et réexporter suffit, sans toucher aux scènes.
+##
+## Pour rester léger avec beaucoup de maisons : fenêtres et taches au sol sont de fausses
+## lumières (images additives) ; la seule vraie lumière (InteriorLight, sans ombres) est coupée
+## quand la maison dort ou quand elle sort de l'écran.
+
+signal house_lit  ## La bougie vient d'être allumée (point d'accroche pour le son)
+signal lights_out  ## La maison vient de s'éteindre (bougie soufflée, habitants couchés)
 
 enum Style { MAISON, MAISON_VERTE, AUBERGE }
 
-## Un tag de maison.aseprite par modèle, et la largeur de sa façade.
-const STYLES := {
-	Style.MAISON: {"tag": "house", "width": 80.0},
-	Style.MAISON_VERTE: {"tag": "house_green", "width": 80.0},
-	Style.AUBERGE: {"tag": "inn", "width": 96.0},
+const FOLDER := "maison"
+## Un tag de maison.aseprite par modèle.
+const TAGS := {
+	Style.MAISON: "house",
+	Style.MAISON_VERTE: "house_green",
+	Style.AUBERGE: "inn",
 }
-const FRAME := Vector2(128, 100)
-const ORIGIN := Vector2(64, 95)  ## Milieu du bas de la façade dans l'image
-const GLOW_COLOR := Color(2.3, 2.3, 2.3)  ## > 1 : les fenêtres rayonnent avec le glow
-const WALL_HEIGHT := 44.0
-const ROOF_HEIGHT := 34.0
+const HALO_FOLDER := "halo_bougie"
+const SNAP_HOURS := 0.2  ## Saut d'heure plus grand (F5, curseur) : on passe directement au nouvel état
 
 @export var style := Style.MAISON:
 	set(value):
 		style = value
-		_load_textures()
+		_load_model()
 		queue_redraw()
 
-var width: float:
-	get:
-		return STYLES[style].width
+@export_group("Horaires")
+## Graine des habitudes de la maison. 0 = tirée de sa position sur la carte.
+@export var schedule_seed := 0
+@export var light_on_hours := Vector2(18.0, 20.0)  ## Allumage, entre ces heures
+@export var bedtime_hours := Vector2(21.0, 25.0)  ## Coucher, entre ces heures (25 = 1 h du matin)
+@export_range(0.0, 60.0) var jitter_minutes := 12.0  ## Variation d'un jour à l'autre
+@export var early_riser := false  ## Rallume une bougie avant l'aube
+@export var rise_hours := Vector2(5.0, 6.5)  ## Lever des lève-tôt
+
+@export_group("Lumière")
+@export var light_color := Color(1.0, 0.68, 0.38)  ## Lumière qui sort de la maison
+@export_range(0.0, 3.0) var light_energy := 0.7  ## Force de la lumière qui éclaire les alentours
+@export_range(0.2, 4.0) var light_range := 1.1  ## Portée de cette lumière
+@export_range(0.0, 4.0) var window_glow := 2.3  ## Éclat des fenêtres (> 1 : elles rayonnent)
+@export_range(0.0, 4.0) var ground_glow := 0.55  ## Éclat de la tache de lumière au sol
+@export var ground_color := Color(1.0, 0.78, 0.5)  ## Teinte de la tache au sol
+@export_range(0.0, 1.0) var flicker := 0.35  ## Vacillement de la bougie
+@export_range(0.1, 10.0) var fade_in := 1.2  ## Secondes pour s'allumer
+@export_range(0.1, 10.0) var fade_out := 1.8  ## Secondes pour s'éteindre
+
+var schedule := HouseSchedule.new()
+var level := 0.0  ## Lumière intérieure, de 0 (éteinte) à 1, vacillement non compris
 
 var _texture: Texture2D
 var _glow: Texture2D
-var _light: PointLight2D
-
+var _markers := {}
+var _foot := Vector2.ZERO
+var _halo: Texture2D
+var _halo_frame := 0
+var _halo_size := Vector2.ZERO
+var _glow_drawn := false
+var _flicker_value := 1.0
+var _lit := false
+var _last_time := -1.0  ## Heure absolue (jours × 24 + heure) à l'image précédente
+var _time := 0.0
+var _phase := 0.0
+var _on_screen := true
 var _smoke: CPUParticles2D
+
+@onready var _light: PointLight2D = $InteriorLight
+@onready var _windows: Node2D = $Windows
+@onready var _chimney: Marker2D = $Chimney
+@onready var _collision: CollisionShape2D = $Collision
+@onready var _notifier: VisibleOnScreenNotifier2D = $OnScreen
 
 
 func _ready() -> void:
-	_load_textures()
+	_load_model()
 	if Engine.is_editor_hint():
+		level = 1.0
+		set_process(false)
 		return
-	var shape := RectangleShape2D.new()
-	shape.size = Vector2(width, 40)
-	var collision := CollisionShape2D.new()
-	collision.shape = shape
-	collision.position = Vector2(0, -20)
-	add_child(collision)
-	# Lumière chaude qui sort des fenêtres.
-	var light := PointLight2D.new()
-	_light = light
-	light.texture = FxLibrary.light_texture()
-	light.color = Color(1.0, 0.7, 0.4)
-	light.energy = 0.5
-	light.texture_scale = 1.2
-	light.height = 60.0  # hauteur au-dessus du sol : la lumière rase le relief des tiles (normal maps)
-	light.position = Vector2(0, -10)
-	add_child(light)
+	_setup_schedule()
+	_phase = schedule.unit(9) * TAU
+	_layout()
+	_light.texture = FxLibrary.light_texture()
+	_light.color = light_color
+	_light.texture_scale = light_range
+	_notifier.screen_entered.connect(func() -> void: _on_screen = true)
+	_notifier.screen_exited.connect(func() -> void: _on_screen = false)
+	_on_screen = _notifier.is_on_screen()
+	_lit = schedule.is_lit(DayCycle.hour, DayCycle.day)
+	level = 1.0 if _lit else 0.0
+	_last_time = _absolute_time()
 	_make_smoke()
 	Settings.quality_changed.connect(_make_smoke)
+	_update(0.0)
 
 
-func _chimney_position() -> Vector2:
-	return Vector2(roundf(width * 0.22), -WALL_HEIGHT - ROOF_HEIGHT + 4)
+func _setup_schedule() -> void:
+	schedule.seed = schedule_seed if schedule_seed != 0 else hash(Vector2i(global_position.round()))
+	schedule.light_on_hours = light_on_hours
+	schedule.bedtime_hours = bedtime_hours
+	schedule.jitter_minutes = jitter_minutes
+	schedule.early_riser = early_riser
+	schedule.rise_hours = rise_hours
+
+
+## Collision, fenêtres (taches au sol), cheminée et zone de visibilité d'après les repères.
+func _layout() -> void:
+	var shape := RectangleShape2D.new()
+	var base := _marker(&"base")
+	shape.size = base.size
+	_collision.shape = shape
+	_collision.position = base.get_center()
+	for window in _marker_list(&"window"):
+		var patch := WindowLight.new()
+		patch.position = Vector2(window.get_center().x, 1.0)
+		patch.color = ground_color
+		patch.strength = ground_glow
+		_windows.add_child(patch)
+	var chimney := _marker(&"chimney")
+	_chimney.position = Vector2(chimney.get_center().x, chimney.position.y)
+	var radius := FxLibrary.light_texture().get_width() * light_range / 2.0
+	var drawn := Rect2(-_foot, _texture.get_size()) if _texture else Rect2()
+	_notifier.rect = drawn.merge(Rect2(_light.position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
+
+
+func _process(delta: float) -> void:
+	_update(delta)
+
+
+func _update(delta: float) -> void:
+	_time += delta
+	var now := _absolute_time()
+	var jumped := absf(now - _last_time) > SNAP_HOURS
+	_last_time = now
+	var lit := schedule.is_lit(DayCycle.hour, DayCycle.day)
+	if lit != _lit:
+		_lit = lit
+		if lit:
+			house_lit.emit()
+		else:
+			lights_out.emit()
+	var target := 1.0 if _lit else 0.0
+	if jumped:
+		level = target
+	elif level != target:
+		level = move_toward(level, target, delta / (fade_in if target > level else fade_out))
+
+	# Vacillement : plus fort pendant que la flamme prend ou meurt.
+	var unsteady := 1.0 + 3.0 * (1.0 - absf(level * 2.0 - 1.0)) if level < 1.0 else 1.0
+	var wave := sin(_time * 6.1 + _phase) * 0.5 + sin(_time * 13.7 + _phase * 2.0) * 0.3 + sin(_time * 23.0 + _phase * 3.0) * 0.2
+	_flicker_value = 1.0 + wave * 0.14 * flicker * unsteady
+	var shown := level * _flicker_value * _daylight_factor()
+
+	_light.enabled = shown > 0.01 and _on_screen
+	_light.energy = light_energy * shown
+	for patch: WindowLight in _windows.get_children():
+		patch.intensity = shown if _on_screen else 0.0
+	# Redessin à chaque image seulement quand les fenêtres brillent (et une fois en s'éteignant).
+	var glowing := level > 0.0 and _on_screen
+	if glowing or _glow_drawn:
+		_halo_frame = AsepriteSheet.frame_at(HALO_FOLDER, "flicker", _time + _phase)
+		_glow_drawn = glowing
+		queue_redraw()
+
+
+## Les fenêtres éclairées se voient moins en plein jour (lève-tôt à l'aube).
+func _daylight_factor() -> float:
+	return lerpf(1.0, 0.35, DayCycle.daylight())
+
+
+func _absolute_time() -> float:
+	return DayCycle.day * 24.0 + DayCycle.hour
 
 
 ## Fumée qui monte de la cheminée et part avec le vent (peu de particules, qui grossissent).
@@ -69,7 +187,7 @@ func _make_smoke() -> void:
 	if _smoke:
 		_smoke.queue_free()
 	_smoke = CPUParticles2D.new()
-	_smoke.position = _chimney_position() + Vector2(0, -12)
+	_smoke.position = Vector2(0, -6)
 	_smoke.amount = Settings.particles(9)
 	_smoke.lifetime = 4.0
 	_smoke.preprocess = 4.0
@@ -91,18 +209,31 @@ func _make_smoke() -> void:
 	ramp.colors = PackedColorArray([Color(0.6, 0.6, 0.65, 0.0), Color(0.6, 0.6, 0.65, 0.4), Color(0.5, 0.5, 0.55, 0.0)])
 	_smoke.color_ramp = ramp
 	_smoke.z_index = 1
-	add_child(_smoke)
+	_chimney.add_child(_smoke)
 
 
-func _process(_delta: float) -> void:
-	if _light:
-		_light.energy = 0.5 * DayCycle.lamp_factor()
+func _load_model() -> void:
+	var tag: String = TAGS[style]
+	_texture = AsepriteSheet.strip(FOLDER, tag)
+	_glow = AsepriteSheet.strip(FOLDER, tag, true)
+	_halo = AsepriteSheet.strip(HALO_FOLDER, "flicker")
+	_halo_size = AsepriteSheet.frame_size(HALO_FOLDER, "flicker")
+	_markers = AsepriteSheet.markers(FOLDER, tag)
+	var feet: Array = _markers.get("foot", [])
+	_foot = feet[0].position if not feet.is_empty() else Vector2.ZERO
 
 
-func _load_textures() -> void:
-	var tag: String = STYLES[style].tag
-	_texture = load("res://assets/props/maison/%s.png" % tag)
-	_glow = load("res://assets/props/maison/%s_glow.png" % tag)
+## Repères d'un type, en coordonnées de la maison (origine au pied).
+func _marker_list(kind: StringName) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for rect: Rect2 in _markers.get(String(kind), []):
+		result.append(Rect2(rect.position - _foot, rect.size))
+	return result
+
+
+func _marker(kind: StringName) -> Rect2:
+	var list := _marker_list(kind)
+	return list[0] if not list.is_empty() else Rect2()
 
 
 func _draw() -> void:
@@ -113,5 +244,16 @@ func _draw() -> void:
 func draw_body(canvas: CanvasItem) -> void:
 	if _texture == null:
 		return
-	canvas.draw_texture(_texture, -ORIGIN)
-	canvas.draw_texture(_glow, -ORIGIN, GLOW_COLOR)
+	canvas.draw_texture(_texture, -_foot)
+	var shown := level * _flicker_value * (_daylight_factor() if not Engine.is_editor_hint() else 1.0)
+	if shown <= 0.0 or _glow == null:
+		return
+	var glow := window_glow * shown
+	canvas.draw_texture(_glow, -_foot, Color(glow, glow, glow))
+	if _halo == null:
+		return
+	# Lueur de la bougie derrière chaque vitre (assets/props/halo_bougie).
+	var source := Rect2(Vector2(_halo_frame * _halo_size.x, 0), _halo_size)
+	var halo := Color(glow * 0.8, glow * 0.8, glow * 0.8, minf(1.0, shown * 1.5))
+	for window in _marker_list(&"window"):
+		canvas.draw_texture_rect_region(_halo, Rect2(window.position, _halo_size), source, halo)
