@@ -71,3 +71,39 @@ func test_early_riser_lights_a_candle_before_dawn() -> void:
 	assert_false(schedule.is_lit(8.0, 2), "le jour est levé")
 	schedule.early_riser = false
 	assert_false(schedule.is_lit(6.0, 2))
+
+
+func test_hearth_fire_is_low_by_day_full_in_the_evening_then_dies_down() -> void:
+	var schedule := _schedule(5)
+	schedule.jitter_minutes = 0.0
+	schedule.daytime_fire = 0.0
+	schedule.light_on_hours = Vector2(19.0, 19.0)
+	schedule.bedtime_hours = Vector2(22.0, 22.0)
+	assert_eq(schedule.fire_level(14.0, 1), 0.0, "pas de feu l'après-midi")
+	assert_between(schedule.fire_level(18.5, 1), 0.1, 0.9, "on allume le foyer avant la bougie")
+	assert_eq(schedule.fire_level(21.0, 1), 1.0, "on chauffe la maison le soir")
+	var after_bed := schedule.fire_level(22.5, 1)
+	assert_between(after_bed, schedule.embers + 0.01, 0.99, "le feu retombe doucement après le coucher")
+	assert_almost_eq(schedule.fire_level(2.0, 2), schedule.embers, 0.001, "des braises la nuit")
+	assert_eq(schedule.fire_level(10.0, 2), 0.0, "éteint au matin")
+
+
+func test_some_houses_cook_at_noon_but_not_all() -> void:
+	var cooking := 0
+	for seed in range(1, 31):
+		var fire := _schedule(seed).fire_level(12.0, 1)
+		assert_lt(fire, 0.35, "en journée, la fumée reste légère")
+		if fire > 0.0:
+			cooking += 1
+	assert_between(cooking, 3, 27)
+
+
+func test_early_riser_rekindles_the_fire() -> void:
+	var schedule := _schedule(3)
+	schedule.jitter_minutes = 0.0
+	schedule.daytime_fire = 0.0
+	schedule.early_riser = true
+	schedule.rise_hours = Vector2(5.5, 5.5)
+	assert_gt(schedule.fire_level(6.0, 2), 0.7)
+	schedule.early_riser = false
+	assert_lt(schedule.fire_level(6.0, 2), 0.3)
