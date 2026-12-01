@@ -1,5 +1,6 @@
 extends GutTest
-## Habillage du sol (GroundDressing) : combinaisons de bords, variantes, collisions inchangées.
+## Habillage du sol (GroundDressing) : combinaisons de bords, variantes, collisions inchangées,
+## sol organique (GroundPainter) : ses données et les bords qu'il remplace.
 
 const TILESET := preload("res://assets/tilesets/valbrune_tiles.tres")
 const N := 1
@@ -122,3 +123,48 @@ func test_only_objects_above_a_surface_get_a_reflection_check() -> void:
 	var far_from_all := _ground.to_global(_ground.map_to_local(Vector2i(5, 4))) + Vector2(0, 40)
 	assert_true(GroundDressing.has_surface_below(_ground, above_pond, Reflection.REFLECT_DEPTH, false))
 	assert_false(GroundDressing.has_surface_below(_ground, far_from_all, 20.0, true))
+
+
+func test_painted_ground_replaces_grass_and_bank_edges() -> void:
+	_paint_pond()
+	var layers := GroundDressing.dress(_ground, true)
+	assert_eq(layers.size(), 0, "frange d'herbe et ombre des berges : dessinées par le sol organique")
+	var painter := _parent.get_child(_ground.get_index() + 1)
+	assert_true(painter is GroundPainter, "sol organique juste au-dessus du sol")
+	assert_eq(painter.z_index, _ground.z_index)
+	assert_eq(_solid_cells(_ground).size(), 4, "les collisions restent celles des cases")
+
+
+func test_wall_shadows_stay_with_a_painted_ground() -> void:
+	for y in 4:
+		for x in 4:
+			_ground.set_cell(Vector2i(x, y), 0, Vector2i(6, 0))
+	_ground.set_cell(Vector2i(0, 0), 0, Vector2i(9, 0))
+	var layers := GroundDressing.dress(_ground, true)
+	assert_eq(layers.size(), 1)
+	assert_eq(layers[0].name, &"Bords_ombre", "ombre des murs sur les dalles (chapelle)")
+
+
+func test_terrain_image_has_one_pixel_per_cell() -> void:
+	_paint_pond()
+	var config := GroundDressing.config_for(TILESET)
+	var indices := GroundPainter.terrain_indices(config)
+	var image := GroundPainter.terrain_image(_ground, config)
+	assert_eq(image.get_size(), Vector2i(6, 6))
+	assert_eq(image.get_pixel(2, 2).r8, indices.eau)
+	assert_eq(image.get_pixel(0, 0).r8, indices.terre)
+	assert_eq(image.get_pixel(0, 4).r8, indices.herbe)
+	assert_eq(image.get_pixel(0, 4).g8, 0, "colonne de la tile posée")
+
+
+func test_paint_parameters_follow_the_config() -> void:
+	var config := GroundDressing.config_for(TILESET)
+	var indices := GroundPainter.terrain_indices(config)
+	var params := GroundPainter.shader_parameters(config)
+	assert_eq(params.t_kind[indices.eau], float(GroundPainter.KINDS.water))
+	assert_eq(params.t_kind[indices.mur], float(GroundPainter.KINDS.hole))
+	assert_eq(params.t_kind[indices.pont], float(GroundPainter.KINDS.bridge))
+	assert_eq(params.t_kind[indices.herbe], float(GroundPainter.KINDS.grass))
+	assert_eq(params.t_columns[indices.herbe], Vector4(0, 1, 2, 3), "les 3 herbes de l'atlas")
+	assert_eq(params.t_puddles[indices.chemin], 1.0)
+	assert_eq(params.t_puddles[indices.herbe], 0.0)

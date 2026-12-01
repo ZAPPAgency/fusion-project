@@ -10,8 +10,8 @@ global uniform float light_strength;
 global uniform float wind_strength;
 global uniform float daylight;
 
-uniform float intensity = 0.2;
-uniform float spot_scale = 9.0;  // taille des taches (pixels du jeu)
+uniform float intensity = 0.13;
+uniform float spot_scale = 18.0;  // taille des taches (pixels du jeu) : grandes et rares, le sol reste uni
 
 varying vec2 world;
 

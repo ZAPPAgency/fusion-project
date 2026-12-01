@@ -1,21 +1,12 @@
 {
-	"_doc": "Config de valbrune_tiles.aseprite. Lu par tools/aseprite/export_tileset.lua, tools/build_tileset.gd et world/ground_dressing.gd. Colonnes de la ligne 0 = tiles posées dans les cartes ; lignes 1 à variant_rows = variantes de la même colonne ; edge_sets = bords composés à l'export (texture = colonne dont on prend la texture, -1 = ombre noire) ; edge_rules = sur quelles cases (on) poser un bord quand un voisin est d'un terrain de from ; water = terrains d'eau (shader d'eau, reflets), puddles = terrains où des flaques se forment sous la pluie (dehors).",
+	"_doc": "Config de valbrune_tiles.aseprite. Lu par tools/aseprite/export_tileset.lua, tools/build_tileset.gd, world/ground_dressing.gd, world/ground_painter.gd et world/ground_decor.gd. Colonnes de la ligne 0 = tiles posées dans les cartes ; lignes 1 à variant_rows = variantes de la même colonne ; edge_sets = bords composés à l'export (texture = colonne dont on prend la texture, -1 = ombre noire) ; edge_rules = sur quelles cases (on) poser un bord quand un voisin est d'un terrain de from (painted = inutile quand le sol est redessiné par GroundPainter) ; water = terrains d'eau (shader d'eau, reflets), puddles = terrains où des flaques se forment sous la pluie (dehors) ; paint = sol organique (fx/shaders/ground_paint.gdshader) : kind (hole = jamais recouvert, water = rive arrondie à quelques pixels du bord des cases, bridge = jamais recouvert mais compte comme de l'eau pour les rives, grid = texture calée sur les cases, grass = brins qui dépassent, path = liseré au bord, organic), priority (qui l'emporte à un bord), wobble (0 à 1 : ondulation du bord), tint_low / tint_high (teintes des grandes taches), patch (taille en pixels des taches de texture, 42 par défaut ; plus grand = sol plus uniforme) ; decor = détails semés (assets/props/sol, world/ground_decor.gd) : par terrain, probabilité de chaque tag par case de 16 px ; decor_tint = teinte des détails d'un terrain.",
 	"tile_size": 32,
 	"columns": 12,
 	"variant_rows": 3,
 	"solid": [8, 9],
 	"water": ["eau"],
 	"puddles": ["terre", "chemin", "dalles"],
-	"terrains": {
-		"herbe": [0, 1, 2],
-		"sous_bois": [3, 4],
-		"terre": [5],
-		"chemin": [11],
-		"dalles": [6, 7],
-		"eau": [8],
-		"mur": [9],
-		"pont": [10]
-	},
+	"terrains": {"herbe": [0, 1, 2], "sous_bois": [3, 4], "terre": [5], "chemin": [11], "dalles": [6, 7], "eau": [8], "mur": [9], "pont": [10]},
 	"piece_rows": {"frange": 4, "ombre": 5},
 	"first_edge_row": 6,
 	"edge_sets": [
@@ -25,8 +16,26 @@
 	],
 	"edge_rules": [
 		{"set": "ombre", "on": ["dalles"], "from": ["mur"]},
-		{"set": "ombre", "on": ["eau"], "from": ["herbe", "sous_bois", "terre", "chemin", "pont"]},
-		{"set": "herbe", "on": ["terre", "eau"], "from": ["herbe"]},
-		{"set": "sous_bois", "on": ["chemin", "eau"], "from": ["sous_bois"]}
-	]
+		{"set": "ombre", "on": ["eau"], "from": ["herbe", "sous_bois", "terre", "chemin", "pont"], "painted": true},
+		{"set": "herbe", "on": ["terre", "eau"], "from": ["herbe"], "painted": true},
+		{"set": "sous_bois", "on": ["chemin", "eau"], "from": ["sous_bois"], "painted": true}
+	],
+	"paint": {
+		"herbe": {"kind": "grass", "priority": 0.04, "wobble": 1.0, "tint_low": [0.9, 0.97, 0.86], "tint_high": [1.1, 1.06, 0.82]},
+		"sous_bois": {"kind": "grass", "priority": 0.06, "wobble": 1.0, "tint_low": [0.95, 0.97, 0.96], "tint_high": [1.03, 1.03, 0.97], "patch": 110},
+		"terre": {"kind": "organic", "priority": 0.0, "wobble": 1.0, "tint_low": [0.88, 0.86, 0.86], "tint_high": [1.07, 1.04, 0.97]},
+		"chemin": {"kind": "path", "priority": 0.02, "wobble": 1.0, "tint_low": [0.9, 0.88, 0.88], "tint_high": [1.06, 1.04, 0.98]},
+		"dalles": {"kind": "grid", "priority": -0.04, "wobble": 0.35, "tint_low": [0.92, 0.95, 0.92], "tint_high": [1.04, 1.04, 1.04]},
+		"eau": {"kind": "water", "priority": -0.05, "wobble": 0.8},
+		"mur": {"kind": "hole", "priority": 0.0, "wobble": 0.0},
+		"pont": {"kind": "bridge", "priority": 0.0, "wobble": 0.0}
+	},
+	"decor": {
+		"herbe": {"tuft": 0.22, "flowers": 0.07, "clover": 0.05, "pebbles": 0.02, "dirt_patch": 0.012},
+		"sous_bois": {"tuft": 0.12, "leaves": 0.12, "mushroom": 0.02, "twigs": 0.04, "clover": 0.04},
+		"terre": {"pebbles": 0.12, "twigs": 0.02, "stone_flat": 0.015},
+		"chemin": {"pebbles": 0.16, "stone_flat": 0.03},
+		"dalles": {}
+	},
+	"decor_tint": {"sous_bois": [0.72, 0.8, 0.74]}
 }
