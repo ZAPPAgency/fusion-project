@@ -55,6 +55,15 @@ const SNAP_HOURS := 0.2  ## Saut d'heure plus grand (F5, curseur) : on passe dir
 @export_range(0.1, 10.0) var fade_in := 1.2  ## Secondes pour s'allumer
 @export_range(0.1, 10.0) var fade_out := 1.8  ## Secondes pour s'éteindre
 
+@export_group("Fumée")
+@export_range(0.0, 3.0) var smoke_density := 1.0  ## Nombre de bouffées (1 = normal)
+## Feu de cuisine en journée (fumée légère) : -1 = tiré pour la maison (souvent aucun).
+@export_range(-1.0, 1.0) var daytime_fire := -1.0
+@export_range(0.0, 1.0) var night_embers := 0.25  ## Filet de fumée des braises, la nuit
+@export_range(0.1, 6.0) var fire_fade_hours := 1.5  ## Après le coucher, le feu retombe en ce temps (heures)
+@export var smoke_day_color := Color(0.78, 0.78, 0.82, 0.6)
+@export var smoke_night_color := Color(1.2, 1.24, 1.38, 0.55)  ## > 1 : lisible sur la nuit
+
 var schedule := HouseSchedule.new()
 var level := 0.0  ## Lumière intérieure, de 0 (éteinte) à 1, vacillement non compris
 
@@ -72,7 +81,8 @@ var _last_time := -1.0  ## Heure absolue (jours × 24 + heure) à l'image préc�
 var _time := 0.0
 var _phase := 0.0
 var _on_screen := true
-var _smoke: CPUParticles2D
+var _smoke: ChimneySmoke
+var _fire := 0.0  ## Feu du foyer, lissé
 
 @onready var _light: PointLight2D = $InteriorLight
 @onready var _windows: Node2D = $Windows
@@ -99,8 +109,13 @@ func _ready() -> void:
 	_lit = schedule.is_lit(DayCycle.hour, DayCycle.day)
 	level = 1.0 if _lit else 0.0
 	_last_time = _absolute_time()
-	_make_smoke()
-	Settings.quality_changed.connect(_make_smoke)
+	_smoke = ChimneySmoke.new()
+	_smoke.density = smoke_density
+	_smoke.day_color = smoke_day_color
+	_smoke.night_color = smoke_night_color
+	_fire = schedule.fire_level(DayCycle.hour, DayCycle.day)
+	_smoke.fire = _fire
+	_chimney.add_child(_smoke)
 	_update(0.0)
 
 
@@ -111,6 +126,9 @@ func _setup_schedule() -> void:
 	schedule.jitter_minutes = jitter_minutes
 	schedule.early_riser = early_riser
 	schedule.rise_hours = rise_hours
+	schedule.daytime_fire = daytime_fire
+	schedule.embers = night_embers
+	schedule.fire_fade = fire_fade_hours
 
 
 ## Collision, fenêtres (taches au sol), cheminée et zone de visibilité d'après les repères.
@@ -150,9 +168,16 @@ func _update(delta: float) -> void:
 		else:
 			lights_out.emit()
 	var target := 1.0 if _lit else 0.0
+	var fire := schedule.fire_level(DayCycle.hour, DayCycle.day)
 	if jumped:
 		level = target
-	elif level != target:
+		_fire = fire
+		_smoke.fire = _fire
+		_smoke.warm_up()
+	_fire = move_toward(_fire, fire, delta * 0.5)
+	_smoke.fire = _fire
+	_smoke.active = _on_screen
+	if level != target and not jumped:
 		level = move_toward(level, target, delta / (fade_in if target > level else fade_out))
 
 	# Vacillement : plus fort pendant que la flamme prend ou meurt.
@@ -180,36 +205,6 @@ func _daylight_factor() -> float:
 
 func _absolute_time() -> float:
 	return DayCycle.day * 24.0 + DayCycle.hour
-
-
-## Fumée qui monte de la cheminée et part avec le vent (peu de particules, qui grossissent).
-func _make_smoke() -> void:
-	if _smoke:
-		_smoke.queue_free()
-	_smoke = CPUParticles2D.new()
-	_smoke.position = Vector2(0, -6)
-	_smoke.amount = Settings.particles(9)
-	_smoke.lifetime = 4.0
-	_smoke.preprocess = 4.0
-	_smoke.direction = Vector2.UP
-	_smoke.spread = 8.0
-	_smoke.initial_velocity_min = 7.0
-	_smoke.initial_velocity_max = 11.0
-	_smoke.gravity = Vector2(4.0, -1.0)  # le vent la couche vers la droite
-	_smoke.damping_min = 1.0
-	_smoke.damping_max = 2.0
-	_smoke.scale_amount_min = 2.0
-	_smoke.scale_amount_max = 3.0
-	var growth := Curve.new()
-	growth.add_point(Vector2(0.0, 0.6))
-	growth.add_point(Vector2(1.0, 2.2))
-	_smoke.scale_amount_curve = growth
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
-	ramp.colors = PackedColorArray([Color(0.6, 0.6, 0.65, 0.0), Color(0.6, 0.6, 0.65, 0.4), Color(0.5, 0.5, 0.55, 0.0)])
-	_smoke.color_ramp = ramp
-	_smoke.z_index = 1
-	_chimney.add_child(_smoke)
 
 
 func _load_model() -> void:

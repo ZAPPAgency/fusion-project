@@ -17,6 +17,12 @@ var rise_hours := Vector2(5.0, 6.5)  ## Lever des lève-tôt
 var rise_until := 7.5  ## Le jour s'est levé : plus besoin de bougie
 var min_evening := 0.75  ## Une soirée allumée dure au moins ça (heures)
 
+# Feu du foyer (fumée de la cheminée) : de 0 (éteint) à 1 (on chauffe la maison).
+var daytime_fire := -1.0  ## Feu de cuisine en journée ; -1 = tiré pour la maison (souvent aucun)
+var fire_warmup := 1.0  ## On allume le foyer ce temps-là (heures) avant la bougie
+var fire_fade := 1.5  ## Après le coucher, le feu retombe en braises pendant ce temps (heures)
+var embers := 0.25  ## Braises de la nuit (un filet de fumée)
+
 
 ## Valeur entre 0 et 1, toujours la même pour cette maison, ce `salt` et ce jour.
 func unit(salt: int, day := 0) -> float:
@@ -51,3 +57,34 @@ func is_lit(hour: float, day: int) -> bool:
 	if evening >= light_on_hour(evening_day) and evening < bedtime(evening_day):
 		return true
 	return early_riser and hour < 12.0 and hour >= rise_hour(day) and hour < rise_until
+
+
+## Feu de cuisine de la journée pour cette maison (0 pour plus de la moitié des maisons).
+func day_fire() -> float:
+	if daytime_fire >= 0.0:
+		return daytime_fire
+	return lerpf(0.12, 0.3, unit(8)) if unit(7) < 0.45 else 0.0
+
+
+## Force du feu du foyer à cette heure (0–24) de ce jour : faible ou nulle le jour, pleine le soir,
+## qui retombe en braises après le coucher ; au matin le feu meurt (ou le lève-tôt le ranime).
+func fire_level(hour: float, day: int) -> float:
+	var evening_day := day - 1 if hour < 12.0 else day
+	var evening := DayCycle.evening_hour(hour)
+	var on := light_on_hour(evening_day)
+	var bed := bedtime(evening_day)
+	var base := day_fire()
+	var level: float
+	if evening < on - fire_warmup:
+		level = base
+	elif evening < on:
+		level = lerpf(base, 1.0, (evening - on + fire_warmup) / fire_warmup)
+	elif evening < bed:
+		level = 1.0
+	else:
+		level = lerpf(1.0, embers, clampf((evening - bed) / fire_fade, 0.0, 1.0))
+	if hour < 12.0:
+		level = lerpf(level, base, smoothstep(7.0, 9.0, hour))
+		if early_riser and hour >= rise_hour(day):
+			level = maxf(level, lerpf(0.8, base, smoothstep(8.0, 10.0, hour)))
+	return level
