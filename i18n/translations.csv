@@ -244,6 +244,10 @@ QUALITY_LABEL,Effets du décor : {name} [F3],Scenery effects: {name} [F3]
 WEATHER_RAIN,Il se met à pleuvoir [F4],It starts to rain [F4]
 WEATHER_CLEAR,La pluie cesse [F4],The rain stops [F4]
 TIME_LABEL,Il est {hour} [F5],It is {hour} [F5]
+TIME_DEBUG_TITLE,Heure [F6],Time [F6]
+TIME_DEBUG_CLOCK,{time} · jour {day},{time} · day {day}
+TIME_DEBUG_PAUSE,Pause,Pause
+TIME_DEBUG_HINT,Glisser pour changer l'heure,Drag to change the time
 KEY_ARROWS,flèches,arrows
 ACTION_CONFIRM,Valider / parler,Confirm / talk
 ACTION_MENU,Menu,Menu

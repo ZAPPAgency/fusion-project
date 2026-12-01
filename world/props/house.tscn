@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/house.gd" id="1_house"]
+
+[node name="House" type="StaticBody2D"]
+script = ExtResource("1_house")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+
+[node name="InteriorLight" type="PointLight2D" parent="."]
+position = Vector2(0, -6)
+enabled = false
+height = 40.0
+
+[node name="Windows" type="Node2D" parent="."]
+
+[node name="Chimney" type="Marker2D" parent="."]
+
+[node name="OnScreen" type="VisibleOnScreenNotifier2D" parent="."]

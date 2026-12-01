@@ -2,11 +2,13 @@ extends GutTest
 ## Heure du jour (autoload DayCycle) : jour, nuit, lumière, animaux selon l'heure.
 
 var _saved_hour := 0.0
+var _saved_day := 0
 var _saved_rain := 0.0
 
 
 func before_each() -> void:
 	_saved_hour = DayCycle.hour
+	_saved_day = DayCycle.day
 	_saved_rain = Weather.rain
 	DayCycle.set_process(false)
 	Weather.rain = 0.0
@@ -14,6 +16,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	DayCycle.set_hour(_saved_hour)
+	DayCycle.day = _saved_day
 	Weather.rain = _saved_rain
 	DayCycle.set_process(true)
 
@@ -73,3 +76,19 @@ func test_squirrels_only_come_out_by_day() -> void:
 	assert_eq(spawner.wanted(Critter.Kind.ECUREUIL), 0)
 	assert_eq(spawner.wanted(Critter.Kind.DAIM), 1, "moins d'animaux la nuit, mais il en reste")
 	spawner.free()
+
+
+func test_passing_midnight_starts_a_new_day() -> void:
+	DayCycle.set_hour(23.0)
+	var day := DayCycle.day
+	DayCycle.set_hour(DayCycle.hour + 2.0)
+	assert_eq(DayCycle.day, day + 1)
+	assert_eq(DayCycle.evening_day(), day, "à 1 h, c'est encore la soirée de la veille")
+	DayCycle.set_hour(10.0)  # curseur : on reste dans la même journée
+	assert_eq(DayCycle.day, day + 1)
+
+
+func test_evening_hours_run_past_midnight() -> void:
+	assert_eq(DayCycle.evening_hour(23.0), 23.0)
+	assert_eq(DayCycle.evening_hour(1.0), 25.0)
+	assert_gt(DayCycle.evening_hour(0.5), DayCycle.evening_hour(22.0))

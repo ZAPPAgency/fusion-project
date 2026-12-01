@@ -19,6 +19,7 @@ const KEYS := {
 	"graphics_quality": [KEY_F3],
 	"weather": [KEY_F4],
 	"time_skip": [KEY_F5],
+	"time_debug": [KEY_F6],
 }
 
 const PAD_BUTTONS := {

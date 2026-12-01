@@ -1,5 +1,6 @@
 -- Repères des maisons (calque caché « #markers » de assets/props/maison/maison.aseprite) :
--- fenêtres (bleu), haut du conduit de cheminée (rouge), pied (vert), porte (jaune).
+-- fenêtres (bleu), haut du conduit de cheminée (rouge), pied (vert), porte (jaune),
+-- emprise au sol qui bloque le passage (cyan).
 -- Lus par tools/aseprite/export_strips.lua → markers.json, puis par world/props/house.gd.
 -- Retoucher les repères à la main dans Aseprite marche aussi (aplats de couleur pure).
 --
@@ -8,17 +9,20 @@
 
 local MARKERS = {
   house = { window = { { 33, 63, 12, 10 }, { 83, 63, 12, 10 } }, chimney = { { 78, 3, 8, 1 } },
-            foot = { { 64, 95, 1, 1 } }, door = { { 57, 70, 14, 25 } } },
+            foot = { { 64, 95, 1, 1 } }, door = { { 57, 70, 14, 25 } }, base = { { 24, 55, 80, 40 } } },
   house_green = { window = { { 33, 63, 12, 10 }, { 83, 63, 12, 10 } }, chimney = { { 78, 3, 8, 1 } },
-                  foot = { { 64, 95, 1, 1 } }, door = { { 57, 70, 14, 25 } } },
+                  foot = { { 64, 95, 1, 1 } }, door = { { 57, 70, 14, 25 } }, base = { { 24, 55, 80, 40 } } },
   inn = { window = { { 25, 63, 12, 10 }, { 91, 63, 12, 10 } }, chimney = { { 81, 3, 8, 1 } },
-          foot = { { 64, 95, 1, 1 } }, door = { { 57, 70, 14, 25 } } },
+          foot = { { 64, 95, 1, 1 } }, door = { { 57, 70, 14, 25 } }, base = { { 16, 55, 96, 40 } } },
 }
 local COLORS = {
   window = Color(0, 0, 255), chimney = Color(255, 0, 0), foot = Color(0, 255, 0), door = Color(255, 255, 0),
+  base = Color(0, 255, 255),
 }
--- Ordre de dessin : la porte d'abord, le pied par-dessus (il tombe sur le seuil).
-local ORDER = { "door", "window", "chimney", "foot" }
+-- Ordre de dessin : l'emprise sous tout (elle couvre le bas de la façade), puis la porte,
+-- les fenêtres, et le pied par-dessus (il tombe sur le seuil). L'emprise s'arrête une ligne
+-- au-dessus du pied pour ne pas toucher la porte.
+local ORDER = { "base", "door", "window", "chimney", "foot" }
 
 local spr = app.sprite
 local layer

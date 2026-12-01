@@ -1,7 +1,11 @@
 extends Node
 ## Heure du jour : aube, jour, crépuscule et nuit s'enchaînent (une journée en DAY_LENGTH secondes).
 ## Donne la teinte de la scène, la couleur et la force de la lumière (soleil le jour, lune la nuit,
-## coupées par la pluie) et la force du vent. F5 avance de 3 heures (pour tester).
+## coupées par la pluie) et la force du vent. F5 avance de 3 heures, F6 ouvre le panneau de test
+## de l'heure (curseur, vitesse : voir TimeDebugPanel).
+##
+## Tout ce qui dépend de l'heure (maisons, fumée, forgeron) lit `hour` et `day` ici, plutôt que
+## de tenir sa propre horloge : un saut d'heure (F5, panneau) se répercute partout.
 ##
 ## Les shaders lisent l'état dans les paramètres globaux (project.godot, shader_globals) :
 ## daylight (0 = nuit, 1 = plein jour), light_color, light_strength (rayons de soleil ou de lune),
@@ -23,6 +27,10 @@ const MOON_COLOR := Color(0.62, 0.72, 1.0)
 const MOON_STRENGTH := 0.55  ## La lune éclaire moins que le soleil
 
 var hour := START_HOUR
+var day := 0  ## Jours écoulés (+1 à chaque minuit) : petites variations d'un jour à l'autre
+var time_scale := 1.0  ## Vitesse du temps (panneau de test F6) ; 0 = arrêté
+
+var _debug_panel: CanvasLayer
 
 
 func _ready() -> void:
@@ -33,16 +41,43 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("time_skip"):
 		set_hour(hour + SKIP_HOURS)
 		Settings.show_toast(tr("TIME_LABEL").format({"hour": "%d h" % int(hour)}))
+	elif event.is_action_pressed("time_debug"):
+		toggle_debug_panel()
 
 
 func _process(delta: float) -> void:
-	set_hour(hour + delta * 24.0 / DAY_LENGTH)
+	if time_scale != 0.0:
+		set_hour(hour + delta * time_scale * 24.0 / DAY_LENGTH)
 
 
+## Change l'heure. Au-delà de 24 h, on passe au(x) jour(s) suivant(s) ; une valeur entre 0 et 24
+## reste dans la même journée (le curseur du panneau de test ne change pas de jour).
 func set_hour(value: float) -> void:
+	day += floori(value / 24.0)
 	hour = fposmod(value, 24.0)
 	hour_changed.emit(hour)
 	_publish()
+
+
+## Heure sur une soirée qui déborde après minuit : de 12 h à 36 h (1 h du matin = 25 h).
+## Pour comparer des heures de coucher comme 23 h et 0 h 30 sans se tromper de sens.
+static func evening_hour(value: float) -> float:
+	return value + 24.0 if value < 12.0 else value
+
+
+## Jour auquel appartient la soirée en cours : après minuit, c'est encore la soirée de la veille.
+func evening_day() -> int:
+	return day - 1 if hour < 12.0 else day
+
+
+## Affiche ou cache le panneau de test de l'heure (F6).
+func toggle_debug_panel() -> void:
+	if is_instance_valid(_debug_panel):
+		_debug_panel.queue_free()
+		_debug_panel = null
+	else:
+		_debug_panel = TimeDebugPanel.new()
+		add_child(_debug_panel)
 
 
 ## 0 la nuit, 1 en plein jour, en douceur à l'aube et au crépuscule.

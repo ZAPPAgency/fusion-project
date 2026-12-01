@@ -11,7 +11,8 @@
 -- de couleur pure par repère, exportés dans <dossier>/markers.json :
 --   {"<tag>": {"window": [[x, y, l, h], ...], "chimney": [...], "foot": [...], "door": [...]}}
 -- Couleurs : bleu #0000ff = fenêtre, rouge #ff0000 = haut du conduit de cheminée (d'où sort
--- la fumée), vert #00ff00 = pied (point posé sur la carte), jaune #ffff00 = porte.
+-- la fumée), vert #00ff00 = pied (point posé sur la carte), jaune #ffff00 = porte,
+-- cyan #00ffff = emprise au sol (ce qui bloque le passage).
 -- Chaque tache d'une couleur donne un rectangle (en pixels de l'image), triés de gauche à droite.
 --
 -- Usage : aseprite -b <fichier.aseprite> --script-param dir=<dossier> --script tools/aseprite/export_strips.lua
@@ -28,6 +29,7 @@ local MARKER_COLORS = {
   ["255,0,0"] = "chimney",
   ["0,255,0"] = "foot",
   ["255,255,0"] = "door",
+  ["0,255,255"] = "base",
 }
 
 local glow_layer, markers_layer
