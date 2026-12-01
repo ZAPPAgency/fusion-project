@@ -11,14 +11,15 @@ extends StaticBody2D
 ## Aseprite et réexporter suffit, sans toucher aux scènes.
 ##
 ## Pour rester léger avec beaucoup de maisons : fenêtres et taches au sol sont de fausses
-## lumières (images additives) ; la seule vraie lumière (InteriorLight, sans ombres) est coupée
-## quand la maison dort ou quand elle sort de l'écran.
+## lumières (images additives). La vraie lumière (InteriorLight, sans ombres) n'est allumée que
+## sur quelques maisons (`interior_light`), et coupée quand la maison dort ou sort de l'écran.
 
 signal house_lit  ## La bougie vient d'être allumée (point d'accroche pour le son)
 signal lights_out  ## La maison vient de s'éteindre (bougie soufflée, habitants couchés)
 signal candle_blown  ## L'habitant vient de souffler la bougie (silhouette au sol, point d'accroche pour le son)
 
-enum Style { MAISON, MAISON_VERTE, AUBERGE }
+enum Model { HOUSE, INN, SMALL, LONG, TWO_STOREY, GABLE }
+enum Roof { RED, GREEN, BLUE }
 ## Ombre de l'habitant dans la tache de lumière d'une fenêtre.
 enum Inhabitant {
 	NONE,  ## Personne devant la fenêtre ; la lumière s'éteint en fondu au coucher
@@ -27,19 +28,34 @@ enum Inhabitant {
 }
 
 const FOLDER := "maison"
-## Un tag de maison.aseprite par modèle.
-const TAGS := {
-	Style.MAISON: "house",
-	Style.MAISON_VERTE: "house_green",
-	Style.AUBERGE: "inn",
+## Modèles de maison.aseprite : tag <modèle>_<toit> (voir tools/aseprite/gen/maison_models.lua).
+const MODEL_TAGS := {
+	Model.HOUSE: "house",  ## Façade de 80 px, 2 fenêtres
+	Model.INN: "inn",  ## Auberge, enseigne (toit bleu seulement)
+	Model.SMALL: "small",  ## 52 px, 1 fenêtre
+	Model.LONG: "long",  ## 108 px, 3 fenêtres
+	Model.TWO_STOREY: "two_storey",  ## Un étage, 4 fenêtres
+	Model.GABLE: "gable",  ## Pignon sur rue, 1 fenêtre
 }
+const ROOF_TAGS := {Roof.RED: "red", Roof.GREEN: "green", Roof.BLUE: "blue"}
 const HALO_FOLDER := "halo_bougie"
 const SNAP_HOURS := 0.2  ## Saut d'heure plus grand (F5, curseur) : on passe directement au nouvel état
+const GROUND_FLOOR := 45.0  ## Hauteur du rez-de-chaussée au-dessus du pied (pixels)
 const BLOW_FRAME := 6  ## Image de « blow_candle » (fenetre_sol.aseprite) où la flamme est soufflée
 
-@export var style := Style.MAISON:
+@export var model := Model.HOUSE:
 	set(value):
-		style = value
+		model = value
+		_load_model()
+		queue_redraw()
+@export var roof := Roof.RED:  ## Couleur du toit (si le modèle n'existe pas dans cette couleur : une autre)
+	set(value):
+		roof = value
+		_load_model()
+		queue_redraw()
+@export var mirrored := false:  ## Retournée : cheminée et porte de l'autre côté
+	set(value):
+		mirrored = value
 		_load_model()
 		queue_redraw()
 
@@ -53,6 +69,9 @@ const BLOW_FRAME := 6  ## Image de « blow_candle » (fenetre_sol.aseprite) où 
 @export var rise_hours := Vector2(5.0, 6.5)  ## Lever des lève-tôt
 
 @export_group("Lumière")
+## Vraie lumière (PointLight2D) qui éclaire le relief du sol et les passants. Coûteuse avec
+## beaucoup de maisons : à réserver à quelques-unes (les autres ont fenêtres et tache au sol).
+@export var interior_light := false
 @export var light_color := Color(1.0, 0.68, 0.38)  ## Lumière qui sort de la maison
 @export_range(0.0, 3.0) var light_energy := 0.7  ## Force de la lumière qui éclaire les alentours
 @export_range(0.2, 4.0) var light_range := 1.1  ## Portée de cette lumière
@@ -154,7 +173,8 @@ func _layout() -> void:
 	shape.size = base.size
 	_collision.shape = shape
 	_collision.position = base.get_center()
-	var windows := _marker_list(&"window")
+	# Seules les fenêtres du rez-de-chaussée éclairent le sol devant la maison.
+	var windows := _marker_list(&"window").filter(func(w: Rect2) -> bool: return w.end.y > -GROUND_FLOOR)
 	for i in windows.size():
 		var patch := WindowLight.new()
 		patch.position = Vector2(windows[i].get_center().x, 1.0)
@@ -167,7 +187,7 @@ func _layout() -> void:
 	var chimney := _marker(&"chimney")
 	_chimney.position = Vector2(chimney.get_center().x, chimney.position.y)
 	var radius := FxLibrary.light_texture().get_width() * light_range / 2.0
-	var drawn := Rect2(-_foot, _texture.get_size()) if _texture else Rect2()
+	var drawn := _drawn_rect() if _texture else Rect2()
 	_notifier.rect = drawn.merge(Rect2(_light.position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
 
 
@@ -224,7 +244,7 @@ func _update(delta: float) -> void:
 	_flicker_value = 1.0 + wave * 0.14 * flicker * unsteady
 	var shown := level * _flicker_value * _daylight_factor()
 
-	_light.enabled = shown > 0.01 and _on_screen
+	_light.enabled = interior_light and shown > 0.01 and _on_screen
 	_light.energy = light_energy * shown
 	for patch: WindowLight in _windows.get_children():
 		patch.intensity = shown if _on_screen else 0.0
@@ -255,7 +275,7 @@ func _absolute_time() -> float:
 
 
 func _load_model() -> void:
-	var tag: String = TAGS[style]
+	var tag := model_tag()
 	_texture = AsepriteSheet.strip(FOLDER, tag)
 	_glow = AsepriteSheet.strip(FOLDER, tag, true)
 	_halo = AsepriteSheet.strip(HALO_FOLDER, "flicker")
@@ -265,17 +285,48 @@ func _load_model() -> void:
 	_foot = feet[0].position if not feet.is_empty() else Vector2.ZERO
 
 
-## Repères d'un type, en coordonnées de la maison (origine au pied).
+## Tag de maison.aseprite pour ce modèle et ce toit.
+func model_tag() -> String:
+	var base: String = MODEL_TAGS[model]
+	var wanted := "%s_%s" % [base, ROOF_TAGS[roof]]
+	if AsepriteSheet.strip(FOLDER, wanted) != null:
+		return wanted
+	for color: String in ROOF_TAGS.values():
+		if AsepriteSheet.strip(FOLDER, "%s_%s" % [base, color]) != null:
+			return "%s_%s" % [base, color]
+	return wanted
+
+
+## Repères d'un type, en coordonnées de la maison (origine au pied), de gauche à droite.
 func _marker_list(kind: StringName) -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	for rect: Rect2 in _markers.get(String(kind), []):
-		result.append(Rect2(rect.position - _foot, rect.size))
+		var local := Rect2(rect.position - _foot, rect.size)
+		if mirrored:
+			local.position.x = -local.position.x - local.size.x
+		result.append(local)
+	result.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
 	return result
 
 
 func _marker(kind: StringName) -> Rect2:
 	var list := _marker_list(kind)
 	return list[0] if not list.is_empty() else Rect2()
+
+
+## Maison retournée : les dessins suivants sont inversés autour du pied (jusqu'au
+## draw_set_transform(Vector2.ZERO) qui suit).
+func _flip(canvas: CanvasItem) -> void:
+	if mirrored:
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+
+
+## Où l'image est dessinée, pied sur l'origine (retournée autour du pied).
+func _drawn_rect() -> Rect2:
+	var rect := Rect2(-_foot, _texture.get_size())
+	if mirrored:
+		rect.position.x = -rect.end.x
+	return rect
 
 
 func _draw() -> void:
@@ -286,12 +337,16 @@ func _draw() -> void:
 func draw_body(canvas: CanvasItem) -> void:
 	if _texture == null:
 		return
+	_flip(canvas)
 	canvas.draw_texture(_texture, -_foot)
+	canvas.draw_set_transform(Vector2.ZERO)
 	var shown := level * _flicker_value * (_daylight_factor() if not Engine.is_editor_hint() else 1.0)
 	if shown <= 0.0 or _glow == null:
 		return
 	var glow := window_glow * shown
+	_flip(canvas)
 	canvas.draw_texture(_glow, -_foot, Color(glow, glow, glow))
+	canvas.draw_set_transform(Vector2.ZERO)
 	if _halo == null:
 		return
 	# Lueur de la bougie derrière chaque vitre (assets/props/halo_bougie).

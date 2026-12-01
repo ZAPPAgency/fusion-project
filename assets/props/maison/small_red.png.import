@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctluc21jl8bqa"
-path="res://.godot/imported/inn.png-b7773577a69fcd5f0db1c84a19beaab5.ctex"
+uid="uid://ixruoqi7a6io"
+path="res://.godot/imported/small_red.png-8937e137fff476406bbfd876baf2e1ba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/maison/inn.png"
-dest_files=["res://.godot/imported/inn.png-b7773577a69fcd5f0db1c84a19beaab5.ctex"]
+source_file="res://assets/props/maison/small_red.png"
+dest_files=["res://.godot/imported/small_red.png-8937e137fff476406bbfd876baf2e1ba.ctex"]
 
 [params]
 

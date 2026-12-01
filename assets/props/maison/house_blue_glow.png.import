@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvpmbdjtawxvq"
-path="res://.godot/imported/inn_glow.png-c82818c3222bcb55e58b5640f5dd465e.ctex"
+uid="uid://1ln7gf8o1xug"
+path="res://.godot/imported/house_blue_glow.png-7ae6f2cd5359dfc58fb34e03a8afe23b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/maison/inn_glow.png"
-dest_files=["res://.godot/imported/inn_glow.png-c82818c3222bcb55e58b5640f5dd465e.ctex"]
+source_file="res://assets/props/maison/house_blue_glow.png"
+dest_files=["res://.godot/imported/house_blue_glow.png-7ae6f2cd5359dfc58fb34e03a8afe23b.ctex"]
 
 [params]
 
