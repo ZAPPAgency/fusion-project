@@ -69,6 +69,11 @@ func advance(delta: float) -> void:
 		queue_redraw()
 
 
+## Image affichée de l'animation en cours.
+func current_frame() -> int:
+	return _frame
+
+
 ## Fin d'une animation jouée une fois (looping = false) ?
 func finished() -> bool:
 	return not looping and _time >= AsepriteSheet.length(FOLDER, animation)
