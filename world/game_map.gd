@@ -175,16 +175,20 @@ func _add_reflections(outdoor: bool) -> void:
 			Reflection.attach(child)
 
 
-## Petits animaux du lieu (écureuils, lapins, daims), qui vont et viennent autour du héros.
+## Petits animaux du lieu (écureuils, lapins, daims), qui vont et viennent autour du héros,
+## et groupes d'oiseaux au bord de l'eau.
 func _add_critters(map_area: Rect2) -> void:
-	var counts: Dictionary = Atmosphere.PRESETS[atmosphere].critters
-	if counts.is_empty():
+	var preset: Dictionary = Atmosphere.PRESETS[atmosphere]
+	var counts: Dictionary = preset.critters
+	var flocks: int = preset.get("bird_flocks", 0)
+	if counts.is_empty() and flocks <= 0:
 		return
 	var spawner := CritterSpawner.new()
 	spawner.objects = _objects
 	spawner.ground = _ground
 	spawner.area = map_area
 	spawner.counts = counts
+	spawner.bird_flocks = flocks
 	add_child(spawner)
 
 

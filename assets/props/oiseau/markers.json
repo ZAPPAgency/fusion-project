@@ -1,0 +1,12 @@
+{
+	"sparrow_idle": {"foot": [[7, 8, 1, 1]]},
+	"sparrow_peck": {"foot": [[7, 8, 1, 1]]},
+	"sparrow_hop": {"foot": [[7, 8, 1, 1]]},
+	"sparrow_takeoff": {"foot": [[7, 8, 1, 1]]},
+	"sparrow_fly": {"foot": [[7, 8, 1, 1]]},
+	"tit_idle": {"foot": [[7, 8, 1, 1]]},
+	"tit_peck": {"foot": [[7, 8, 1, 1]]},
+	"tit_hop": {"foot": [[7, 8, 1, 1]]},
+	"tit_takeoff": {"foot": [[7, 8, 1, 1]]},
+	"tit_fly": {"foot": [[7, 8, 1, 1]]}
+}
