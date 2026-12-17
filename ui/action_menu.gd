@@ -47,12 +47,12 @@ func _show_items() -> void:
 	_in_submenu = true
 	await Tutorial.show_tip(&"items")
 	_clear()
-	for item_id in GameState.inventory:
-		var count: int = GameState.inventory[item_id]
-		if count > 0:
-			var item := GameState.item_data(item_id)
-			var text := "%s  x%d" % [tr(item.display_name), count]
-			_add_button(text, _choose.bind({"kind": "item", "item": item}))
+	for item_id in GameState.owned_item_ids():
+		var item := GameState.item_data(item_id)
+		var text := "%s  x%d" % [tr(item.display_name), GameState.inventory[item_id]]
+		var button := _add_button(text, _choose.bind({"kind": "item", "item": item}))
+		if item is FishData:  # poisson mangé cru : nom aux couleurs de sa rareté
+			button.add_theme_color_override("font_color", (item as FishData).rarity_color().lightened(0.3))
 	_focus_first_enabled()
 
 
@@ -67,7 +67,7 @@ func _choose(action: Dictionary) -> void:
 	action_chosen.emit(action)
 
 
-func _add_button(text: String, on_pressed: Callable, enabled := true) -> void:
+func _add_button(text: String, on_pressed: Callable, enabled := true) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -75,6 +75,7 @@ func _add_button(text: String, on_pressed: Callable, enabled := true) -> void:
 	button.pressed.connect(on_pressed)
 	UiFeedback.attach(button)
 	_list.add_child(button)
+	return button
 
 
 func _focus_first_enabled() -> void:

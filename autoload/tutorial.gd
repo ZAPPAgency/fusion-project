@@ -46,6 +46,9 @@ const TIPS := {
 	&"team": [
 		{"title": "TUTO_TEAM_TITLE", "lines": ["TUTO_TEAM_1", "TUTO_TEAM_2"]},
 	],
+	&"fishing": [
+		{"title": "TUTO_FISHING_TITLE", "lines": ["TUTO_FISHING_1", "TUTO_FISHING_2", "TUTO_FISHING_3"], "keys": ["confirm:ACTION_STRIKE_FISH", "cancel:ACTION_REEL_IN"]},
+	],
 	&"forge": [
 		{"title": "TUTO_FORGE_TITLE", "lines": ["TUTO_FORGE_1", "TUTO_FORGE_2"]},
 		{"title": "TUTO_FORGE_CARDS_TITLE", "lines": ["TUTO_FORGE_UPGRADE", "TUTO_FORGE_FUSION", "TUTO_FORGE_EVOLVE", "TUTO_FORGE_CRAFT"]},

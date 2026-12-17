@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://data/fish_data.gd" id="1_fish"]
+
+[resource]
+script = ExtResource("1_fish")
+rarity = 1
+size = 1
+places = PackedStringArray("forest")
+hours = 1
+weather = 1
+weight = 4.0
+bite_window_ms = 200.0
+nibbles = Vector2i(1, 2)
+swim_speed = 18.0
+sell_price = 35
+cook_hp = 15
+cook_attack = 3
+cook_defense = 0
+cook_speed = 2
+id = &"truite"
+display_name = "FISH_TRUITE"
+description = "FISH_TRUITE_DESC"
+heal_amount = 40
+price = 0

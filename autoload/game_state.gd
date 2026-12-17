@@ -34,6 +34,8 @@ const TEST_MATERIALS := 99
 const TEST_GOLD := 99999
 const TEST_SPAWN := "forge"
 
+const FISHING_ROD := &"fishing_rod"  ## Objet clé : la canne à pêche (donnée par le pêcheur)
+
 ## Version du format de sauvegarde (2 = cartes à la place de l'équipement).
 const SAVE_VERSION := 2
 
@@ -47,6 +49,8 @@ var next_card_uid := 1
 var materials := {}  # id de matériau (StringName) -> quantité
 var test_mode := false  ## Partie de test : tout débloqué, sauvegarde à part
 var seen_tips := {}  # id de fiche de tutoriel (StringName) -> true (voir Tutorial)
+var key_items := {}  # objet clé (StringName, ex. &"fishing_rod") -> true
+var fish_log := {}  # id d'espèce de poisson (StringName) -> nombre pêché (carnet de pêche)
 
 # --- Exploration ---
 var current_map := ""
@@ -80,6 +84,8 @@ func new_game() -> void:
 	materials = {}
 	test_mode = false
 	seen_tips = {}
+	key_items = {}
+	fish_log = {}
 	current_map = START_MAP
 	spawn_name = START_SPAWN
 	autoplay_step = 0
@@ -100,7 +106,8 @@ func new_test_game() -> void:
 	new_game()
 	test_mode = true
 	gold = TEST_GOLD
-	inventory = {&"potion": 20, &"grande_potion": 10, &"ether": 10}
+	inventory = {&"potion": 20, &"grande_potion": 10, &"ether": 10, &"gardon": 3, &"truite": 1, &"brochet": 1}
+	key_items[FISHING_ROD] = true
 	for hero in all_hero_datas():
 		recruit(hero)
 	for card_id in all_card_ids():
@@ -277,6 +284,9 @@ func leave_battle(victory: bool) -> void:
 # --- Objets ---
 
 func item_data(item_id: StringName) -> ItemData:
+	var fish_path := "%s/%s.tres" % [FishTable.FOLDER, item_id]
+	if ResourceLoader.exists(fish_path):
+		return load(fish_path)
 	return load("res://data/items/%s.tres" % item_id)
 
 
@@ -287,6 +297,20 @@ func loot_data(loot_id: StringName) -> Resource:
 	if ResourceLoader.exists("res://data/materials/%s.tres" % loot_id):
 		return material_data(loot_id)
 	return item_data(loot_id)
+
+
+## Objets possédés (quantité > 0) : les objets d'abord, puis les poissons du plus rare au
+## plus commun (ordre des menus Objets).
+func owned_item_ids() -> Array[StringName]:
+	var items: Array[StringName] = []
+	var fishes: Array[StringName] = []
+	for item_id: StringName in inventory:
+		if inventory[item_id] > 0:
+			(fishes if item_data(item_id) is FishData else items).append(item_id)
+	fishes.sort_custom(func(a: StringName, b: StringName) -> bool:
+		return (item_data(a) as FishData).rarity > (item_data(b) as FishData).rarity)
+	items.append_array(fishes)
+	return items
 
 
 func has_items() -> bool:
@@ -323,6 +347,35 @@ func buy(loot_id: StringName) -> bool:
 		return false
 	gold -= price
 	add_loot(loot_id)
+	return true
+
+
+# --- Objets clés et pêche ---
+
+func has_key_item(item_id: StringName) -> bool:
+	return key_items.has(item_id)
+
+
+func give_key_item(item_id: StringName) -> void:
+	key_items[item_id] = true
+
+
+## Un poisson pêché : dans l'inventaire et au carnet. Renvoie true si c'est la première prise
+## de cette espèce.
+func catch_fish(fish: FishData) -> bool:
+	var first := not fish_log.has(fish.id)
+	fish_log[fish.id] = fish_log.get(fish.id, 0) + 1
+	add_item(fish.id)
+	return first
+
+
+## Revente d'un poisson au pêcheur. Renvoie false s'il n'y en a pas.
+func sell(item_id: StringName) -> bool:
+	var item := item_data(item_id)
+	if not item is FishData or inventory.get(item_id, 0) <= 0:
+		return false
+	remove_item(item_id)
+	gold += (item as FishData).sell_price
 	return true
 
 
@@ -403,6 +456,8 @@ func to_dict() -> Dictionary:
 		"defeated": defeated_encounters.keys(),
 		"chests": opened_chests.keys(),
 		"tips": seen_tips.keys().map(func(id: StringName) -> String: return String(id)),
+		"key_items": key_items.keys().map(func(id: StringName) -> String: return String(id)),
+		"fish_log": _string_keys(fish_log),
 	}
 
 
@@ -439,6 +494,9 @@ func load_dict(saved: Dictionary) -> void:
 		opened_chests[id] = true
 	for id in saved.get("tips", []):
 		seen_tips[StringName(id)] = true
+	for id in saved.get("key_items", []):
+		key_items[StringName(id)] = true
+	fish_log = _name_keys(saved.get("fish_log", {}))
 
 
 ## Héros recrutés en cours de partie et composition de l'équipe (les anciennes sauvegardes

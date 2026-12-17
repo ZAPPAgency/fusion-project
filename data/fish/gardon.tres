@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://data/fish_data.gd" id="1_fish"]
+
+[resource]
+script = ExtResource("1_fish")
+rarity = 0
+size = 0
+places = PackedStringArray("village", "forest")
+hours = 7
+weather = 0
+weight = 10.0
+bite_window_ms = 300.0
+nibbles = Vector2i(0, 1)
+swim_speed = 16.0
+sell_price = 6
+cook_hp = 10
+cook_attack = 0
+cook_defense = 0
+cook_speed = 1
+id = &"gardon"
+display_name = "FISH_GARDON"
+description = "FISH_GARDON_DESC"
+heal_amount = 15
+price = 0

@@ -1,0 +1,9 @@
+{
+	"rod_hold": {"door": [[23, 4, 1, 1]], "foot": [[10, 22, 1, 1]]},
+	"rod_cast": {"door": [[1, 2, 1, 1]], "foot": [[10, 22, 1, 1]]},
+	"rod_wait": {"door": [[27, 8, 1, 1]], "foot": [[10, 22, 1, 1]]},
+	"rod_strike": {"door": [[16, 1, 1, 1]], "foot": [[10, 22, 1, 1]]},
+	"bobber_float": {"foot": [[27, 24, 1, 1]]},
+	"bobber_nibble": {"foot": [[27, 24, 1, 1]]},
+	"bobber_plunge": {"foot": [[27, 24, 1, 1]]}
+}

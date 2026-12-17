@@ -53,7 +53,7 @@ func _terrain_at(position: Vector2) -> String:
 
 func _flock() -> BirdFlock:
 	_paint()
-	var spots := BirdFlock.shore_spots(_ground)
+	var spots := Shore.spots(_ground)
 	var spot: Dictionary = spots.filter(func(s: Dictionary) -> bool: return s.water == Vector2.LEFT)[0]
 	var flock := BirdFlock.create(_ground, spot, 6)
 	assert_not_null(flock, "il y a la place pour un groupe sur la rive")
@@ -71,7 +71,7 @@ func _player_at(position: Vector2) -> Node2D:
 
 func test_shore_spots_are_on_land_next_to_water() -> void:
 	_paint()
-	var spots := BirdFlock.shore_spots(_ground)
+	var spots := Shore.spots(_ground)
 	assert_eq(spots.size(), 12, "3 cases de rive de chaque côté de la mare")
 	for spot in spots:
 		assert_eq(_terrain_at(spot.position), "herbe")
@@ -80,14 +80,14 @@ func test_shore_spots_are_on_land_next_to_water() -> void:
 
 func test_no_shore_without_water() -> void:
 	_paint(false)
-	assert_eq(BirdFlock.shore_spots(_ground).size(), 0)
+	assert_eq(Shore.spots(_ground).size(), 0)
 
 
 func test_shore_spots_skip_avoided_zones() -> void:
 	_paint()
-	var all := BirdFlock.shore_spots(_ground)
+	var all := Shore.spots(_ground)
 	var avoid: Array[Rect2] = [Rect2(all[0].position - Vector2(4, 4), Vector2(8, 8))]
-	assert_eq(BirdFlock.shore_spots(_ground, avoid).size(), all.size() - 1)
+	assert_eq(Shore.spots(_ground, avoid).size(), all.size() - 1)
 
 
 func test_birds_stand_on_the_bank_never_in_the_water() -> void:
@@ -97,7 +97,7 @@ func test_birds_stand_on_the_bank_never_in_the_water() -> void:
 		for bird in flock.birds():
 			var point := flock.position + bird.position
 			assert_eq(_terrain_at(point), "herbe")
-			var distance := BirdFlock.distance_to_water(_ground, _config, point)
+			var distance := Shore.distance_to_water(_ground, _config, point)
 			assert_between(distance, BirdFlock.SHORE_MARGIN, BirdFlock.SHORE_REACH)
 		flock.free()
 

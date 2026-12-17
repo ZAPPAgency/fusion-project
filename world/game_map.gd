@@ -9,6 +9,7 @@ extends Node2D
 ##     GroundPainter et GroundDecor)
 ##   Objects (Node2D, tri en Y) : arbres, maisons, PNJ, coffres, ennemis ; le joueur y est ajouté
 ##   Spawns (Node2D) : points d'arrivée (Marker2D) ; "start" = arrivée par défaut
+## Les points d'eau reçoivent des poissons (FishPond) et un coin de pêche (FishingSpot).
 
 @export var map_name := ""  ## Clé de traduction affichée en arrivant, ex. "MAP_FOREST"
 @export var ambience := Color(0.6, 0.64, 0.82)  ## Teinte de nuit (le jour, voir DayCycle)
@@ -45,6 +46,7 @@ func _ready() -> void:
 	look.focus_node = player
 	_add_reflections(outdoor)
 	_add_critters(look.area)
+	_add_fishing()
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
 	var bounds := Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size)
@@ -190,6 +192,21 @@ func _add_critters(map_area: Rect2) -> void:
 	spawner.counts = counts
 	spawner.bird_flocks = flocks
 	add_child(spawner)
+
+
+## Poissons dans les points d'eau (pas dans les flaques) et coin de pêche qui suit le héros
+## le long des rives (actif une fois la canne obtenue).
+func _add_fishing() -> void:
+	var ponds := FishPond.create_all(_ground, scene_file_path.get_file().get_basename())
+	if ponds.is_empty():
+		return
+	for pond in ponds:
+		add_child(pond)
+	var spot := FishingSpot.new()
+	spot.name = "CoinDePeche"
+	spot.ground = _ground
+	spot.ponds = ponds
+	add_child(spot)
 
 
 ## Ambiance du lieu, placée juste après le sol et ses bords : la brume passe sous les personnages.

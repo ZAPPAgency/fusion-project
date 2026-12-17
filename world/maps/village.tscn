@@ -196,6 +196,15 @@ robe_color = Color(0.5411765, 0.3529412, 0.22745098, 1)
 hair_color = Color(0.22745098, 0.16470589, 0.1254902, 1)
 heals_party = true
 
+[node name="Fisher" type="StaticBody2D" parent="Objects"]
+position = Vector2(1300, 748)
+script = ExtResource("npc")
+speaker = "NPC_FISHER"
+lines = Array[String](["DLG_FISHER_1", "DLG_FISHER_2"])
+robe_color = Color(0.36, 0.42, 0.3, 1)
+hair_color = Color(0.55, 0.5, 0.45, 1)
+fisherman = true
+
 [node name="Chest" type="StaticBody2D" parent="Objects"]
 position = Vector2(1236, 900)
 script = ExtResource("chest")

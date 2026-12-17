@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://data/fish_data.gd" id="1_fish"]
+
+[resource]
+script = ExtResource("1_fish")
+rarity = 3
+size = 2
+places = PackedStringArray("forest")
+hours = 4
+weather = 2
+weight = 1.0
+bite_window_ms = 120.0
+nibbles = Vector2i(2, 4)
+swim_speed = 14.0
+sell_price = 400
+cook_hp = 50
+cook_attack = 5
+cook_defense = 5
+cook_speed = 5
+id = &"ombre_lune"
+display_name = "FISH_OMBRE_LUNE"
+description = "FISH_OMBRE_LUNE_DESC"
+heal_amount = 120
+price = 0

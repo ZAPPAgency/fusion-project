@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
-## Menu de pause (Tab / Start) : équipe, cartes équipées, collection, objets.
+## Menu de pause (Tab / Start) : équipe, cartes équipées, collection, objets, et carnet de
+## pêche une fois la canne obtenue (ouvert directement par le pêcheur : `open_fishing_log`).
 ## Le jeu est en pause tant que le menu est ouvert. Échap revient en arrière, puis ferme.
 ## Dans la barre de gauche, la page de droite change dès qu'un onglet est sélectionné
 ## (aperçu) ; Espace entre dans la page pour y naviguer.
@@ -19,6 +20,8 @@ var _pages: Array[Callable] = []  ## Construction de la page de chaque onglet : 
 var _current_tab := 0
 var _deck_preview: VBoxContainer  ## Page Cartes : deck du héros sélectionné
 var _swap_in: HeroProgress  ## Page Équipe : héros de la réserve qui va entrer (on choisit qui sort)
+
+var open_fishing_log := false  ## S'ouvre sur le carnet de pêche (chez le pêcheur)
 
 
 func _ready() -> void:
@@ -46,8 +49,14 @@ func _ready() -> void:
 	_tabs = VBoxContainer.new()
 	left_box.add_child(_tabs)
 	_pages = [_show_team, _show_card_heroes, _show_collection, _show_items]
+	var tab_names := ["MENU_TEAM", "MENU_CARDS", "MENU_COLLECTION", "MENU_ITEMS"]
+	if GameState.has_key_item(GameState.FISHING_ROD) or not GameState.fish_log.is_empty():
+		_pages.append(_show_fishing_log)
+		tab_names.append("MENU_FISHING_LOG")
+		if open_fishing_log:
+			_current_tab = _pages.size() - 1
 	for i in _pages.size():
-		var tab := UiTheme.button(tr(["MENU_TEAM", "MENU_CARDS", "MENU_COLLECTION", "MENU_ITEMS"][i]), _enter_tab.bind(i))
+		var tab := UiTheme.button(tr(tab_names[i]), _enter_tab.bind(i))
 		tab.focus_entered.connect(_preview_tab.bind(i))
 		_tabs.add_child(tab)
 	_tabs.add_child(UiTheme.button(tr("MENU_CLOSE"), close))
@@ -450,13 +459,18 @@ func _rarer_first(a: CardInstance, b: CardInstance) -> bool:
 
 func _show_items(enter := false) -> void:
 	UiTheme.clear(_content)
-	for item_id in GameState.inventory:
+	var fish_header := false
+	for item_id in GameState.owned_item_ids():
 		var count: int = GameState.inventory[item_id]
-		if count <= 0:
-			continue
 		var item := GameState.item_data(item_id)
-		# Hors combat, seuls les objets de soin servent.
-		_content.add_child(UiTheme.button("%s  x%d" % [tr(item.display_name), count], _choose_item_target.bind(item), item.heal_amount > 0))
+		if item is FishData and not fish_header:
+			fish_header = true
+			_content.add_child(UiTheme.label(tr("MENU_FISHES"), UiTheme.GOLD, 9))
+		# Hors combat, seuls les objets de soin servent (les poissons se mangent crus).
+		var button := UiTheme.button("%s  x%d" % [tr(item.display_name), count], _choose_item_target.bind(item), item.heal_amount > 0)
+		if item is FishData:
+			button.add_theme_color_override("font_color", (item as FishData).rarity_color().lightened(0.3))
+		_content.add_child(button)
 	if _content.get_child_count() == 0:
 		_content.add_child(UiTheme.label(tr("MENU_NO_ITEMS"), UiTheme.DIM))
 	if enter:
@@ -482,3 +496,46 @@ func _use_item(item: ItemData, progress: HeroProgress) -> void:
 		_choose_item_target(item)
 	else:
 		_show_items(true)
+
+
+# --- Carnet de pêche ------------------------------------------------------------------
+
+## Toutes les espèces : pêchées (silhouette colorée, nom, rareté, nombre, où et quand) ou
+## encore inconnues (« ??? », silhouette sombre, lieu seulement). Rien à choisir : lecture seule.
+func _show_fishing_log(_enter := false) -> void:
+	UiTheme.clear(_content)
+	var all := FishTable.all()
+	var known := all.filter(func(fish: FishData) -> bool: return GameState.fish_log.has(fish.id)).size()
+	_content.add_child(UiTheme.label("%s   %d / %d" % [tr("MENU_FISHING_LOG"), known, all.size()], UiTheme.GOLD, 12))
+	for fish in all:
+		_content.add_child(_fish_log_row(fish))
+
+
+func _fish_log_row(fish: FishData) -> Control:
+	var caught: int = GameState.fish_log.get(fish.id, 0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var icon := CatchPopup.icon(fish, 1.5, caught > 0)
+	icon.custom_minimum_size.x = 40
+	row.add_child(icon)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	row.add_child(box)
+	var places := ", ".join(Array(fish.places).map(func(place: String) -> String: return tr("FISH_PLACE_" + place.to_upper())))
+	if caught == 0:
+		box.add_child(UiTheme.label("???", UiTheme.DIM, 10))
+		box.add_child(UiTheme.label(places, UiTheme.DIM, 8))
+		return row
+	box.add_child(UiTheme.label("%s   %s   %s" % [tr(fish.display_name), tr(CardData.RARITY_NAMES[fish.rarity]),
+		tr("FISH_LOG_COUNT").format({"count": caught})], fish.rarity_color().lightened(0.3), 10))
+	var when: Array[String] = []
+	for flag in [FishData.HOUR_DAY, FishData.HOUR_TWILIGHT, FishData.HOUR_NIGHT]:
+		if fish.hours & flag:
+			when.append(tr("FISH_HOURS_%d" % flag))
+	var details := "%s  ·  %s" % [places, ", ".join(when) if when.size() < 3 else tr("FISH_HOURS_ANY")]
+	if fish.weather == FishData.RainRule.RAIN_ONLY:
+		details += "  ·  " + tr("FISH_RAIN_ONLY")
+	elif fish.weather == FishData.RainRule.RAIN_BOOST:
+		details += "  ·  " + tr("FISH_RAIN_BOOST")
+	box.add_child(UiTheme.label(details, UiTheme.DIM, 8))
+	return row

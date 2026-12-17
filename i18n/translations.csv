@@ -326,3 +326,57 @@ TUTO_FORGE_HEROES_TITLE,Évolution des héros,Hero evolution
 TUTO_FORGE_HEROES_1,"Onglet Héros : à partir des niveaux 4 puis 8, un héros peut évoluer contre de l'or et des matériaux.","Heroes tab: from levels 4 and then 8, a hero can evolve for gold and materials."
 TUTO_FORGE_HEROES_2,"Il gagne des stats, une compétence et une nouvelle apparence ; sa forme ultime a une aura unique.","They gain stats, a skill and a new look; their ultimate form has a unique aura."
 ACTION_HIT,Frapper au bon moment,Strike on time
+FISH_GARDON,Gardon,Roach
+FISH_GARDON_DESC,"Petit poisson argenté, partout dans la mare et la rivière.","Small silver fish, found in both pond and river."
+FISH_VAIRON,Vairon,Minnow
+FISH_VAIRON_DESC,"Minuscule et vif, il file dans le courant de la rivière.","Tiny and quick, it darts through the river current."
+FISH_CARPE,Carpe,Carp
+FISH_CARPE_DESC,"Grosse et placide, elle aime la mare tiède du village.","Big and placid, it loves the village's warm pond."
+FISH_TANCHE,Tanche,Tench
+FISH_TANCHE_DESC,"Vert-or, elle ne sort qu'au crépuscule et la nuit.","Golden-green, it only comes out at dusk and at night."
+FISH_TRUITE,Truite,Trout
+FISH_TRUITE_DESC,"Tachetée, nerveuse ; la pluie la rend plus hardie.",Speckled and skittish; rain makes it bolder.
+FISH_BROCHET,Brochet,Pike
+FISH_BROCHET_DESC,"Le chasseur des eaux douces. Il mord fort, et vite.","The hunter of fresh waters. It bites hard, and fast."
+FISH_SILURE,Silure,Catfish
+FISH_SILURE_DESC,"Énorme et moustachu, il remonte du fond la nuit.","Huge and whiskered, it rises from the depths at night."
+FISH_OMBRE_LUNE,Ombre de lune,Moonshadow
+FISH_OMBRE_LUNE_DESC,"On dit qu'il ne nage que les nuits de pluie, et que ses écailles gardent la lumière de la lune.","They say it only swims on rainy nights, its scales holding the moonlight."
+FISH_PLACE_VILLAGE,Mare du village,Village pond
+FISH_PLACE_FOREST,Rivière de la forêt,Forest river
+FISH_HOURS_1,Jour,Day
+FISH_HOURS_2,Aube et crépuscule,Dawn and dusk
+FISH_HOURS_4,Nuit,Night
+FISH_HOURS_ANY,À toute heure,Any time
+FISH_RAIN_ONLY,Sous la pluie seulement,Only in the rain
+FISH_RAIN_BOOST,Surtout sous la pluie,Mostly in the rain
+FISH_LOG_COUNT,Pêchés : {count},Caught: {count}
+FISH_CAUGHT,Vous avez pêché :,You caught:
+FISH_PERFECT,Ferrage parfait !,Perfect strike!
+FISH_NEW,Nouveau dans le carnet !,New in the log!
+FISH_RAW_HEAL,Cru : +{hp} PV,Raw: +{hp} HP
+FISH_POPUP_HINT,[Espace] Continuer,[Space] Continue
+FISH_ESCAPED,Le poisson s'est échappé…,The fish got away…
+FISH_NOTHING,Rien ne mord…,Nothing's biting…
+MENU_FISHES,Poissons,Fish
+MENU_FISHING_LOG,Carnet de pêche,Fishing log
+NPC_FISHER,Firmin le pêcheur,Firmin the Fisherman
+DLG_FISHER_1,Chut… Tu vois ces ombres sous l'eau ? Des poissons. Et des beaux.,"Shh… See those shadows under the water? Fish. Nice ones, too."
+DLG_FISHER_2,"J'ai une vieille canne qui ne me sert plus. Prends-la, elle sera mieux entre tes mains.","I've got an old rod I don't use anymore. Take it, it'll do better in your hands."
+FISHER_ROD_RECEIVED,Vous recevez la canne à pêche !,You received the fishing rod!
+DLG_FISHER_HOWTO_1,"Mets-toi au bord de l'eau et lance ta ligne vers une ombre. Plus l'ombre est grosse, plus le poisson l'est aussi.","Stand at the water's edge and cast toward a shadow. The bigger the shadow, the bigger the fish."
+DLG_FISHER_HOWTO_2,"Le bouchon va trembler : ne bouge pas. Quand il plonge, tire d'un coup ! Les poissons rares sont plus vifs.","The bobber will twitch: don't move. When it dives, strike at once! Rare fish are quicker."
+DLG_FISHER_HOWTO_3,"Et ne cours pas le long de la rive, tu leur fais peur. Rapporte-moi tes prises, je te les rachète.","And don't run along the bank, you'll scare them. Bring me your catch, I'll buy it."
+DLG_FISHER_ASK,"Alors, ça mord ?","So, are they biting?"
+FISHER_SELL,Vendre des poissons,Sell fish
+FISHER_LOG,Carnet de pêche,Fishing log
+FISHER_BYE,Au revoir,Goodbye
+FISHER_SHOP_TITLE,Firmin rachète vos poissons,Firmin buys your fish
+SHOP_SELL_HINT,[Espace] Vendre    [Échap] Partir,[Space] Sell    [Esc] Leave
+SHOP_NOTHING_TO_SELL,Vous n'avez aucun poisson à vendre.,You have no fish to sell.
+TUTO_FISHING_TITLE,Pêche,Fishing
+TUTO_FISHING_1,"Au bord de l'eau, {confirm} lance la ligne vers le large : l'ombre la plus proche du bouchon vient goûter l'appât.","At the water's edge, {confirm} casts out: the shadow nearest the bobber comes to taste the bait."
+TUTO_FISHING_2,"Le bouchon tremble d'abord (ne tirez pas !), puis il plonge : appuyez sur {confirm} aussitôt pour ferrer. Plus le poisson est rare, plus il faut être rapide.","The bobber twitches first (don't pull!), then dives: press {confirm} right away to strike. The rarer the fish, the faster you must be."
+TUTO_FISHING_3,"Les poissons se mangent crus (menu Objets), se revendent au pêcheur et sont notés dans le carnet de pêche.","Fish can be eaten raw (Items menu), sold to the fisherman, and are recorded in the fishing log."
+ACTION_STRIKE_FISH,Ferrer,Strike
+ACTION_REEL_IN,Remonter la ligne,Reel in
