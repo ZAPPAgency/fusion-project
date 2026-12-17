@@ -83,3 +83,11 @@ surface_mask_rect={
 "type": "vec4",
 "value": Vector4(0, 0, 32, 32)
 }
+surface_paint={
+"type": "sampler2D",
+"value": ""
+}
+surface_paint_on={
+"type": "float",
+"value": 0.0
+}

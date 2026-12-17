@@ -1,6 +1,8 @@
 class_name MapExit
 extends Area2D
 ## Zone de sortie : quand le joueur y entre, il part sur une autre carte.
+## La poser au bord de la carte, sur toute la largeur du chemin qui en sort (la carte est
+## fermée par des murs invisibles, voir GameMap) ; garder le point d'arrivée en dehors.
 
 @export_file("*.tscn") var target_map := ""
 @export var target_spawn := ""  ## Nom du point d'arrivée sur la carte de destination

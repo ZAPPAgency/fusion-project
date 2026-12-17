@@ -5,6 +5,8 @@ extends RefCounted
 ##   choisie d'après sa position (toujours la même) ; les variantes ont les mêmes collisions ;
 ## - bords : l'herbe déborde sur la terre et l'eau, le sous-bois sur le chemin et l'eau ;
 ## - ombres de contact : au pied des murs, le long des berges ;
+## - sol organique (GroundPainter) quand on peut rendre : il remplace les bords de l'herbe et
+##   des berges par des contours arrondis ;
 ## - masque des surfaces (eau, sol à flaques) pour les shaders d'eau, de flaques et de reflets.
 ## Tout est décrit dans le fichier .json du tileset (voir assets/tilesets/valbrune_tiles.json) ;
 ## les tiles de bord sont composées par tools/aseprite/export_tileset.lua.
@@ -86,8 +88,10 @@ static func cells_of(ground: TileMapLayer, terrain: String) -> Array[Vector2i]:
 
 
 ## Pose les variantes dans `ground` et ajoute les calques de bords juste au-dessus de lui.
-## Renvoie ces calques (le dernier est le plus haut), vide si le tileset n'a pas de config.
-static func dress(ground: TileMapLayer) -> Array[TileMapLayer]:
+## `painted` : le sol est aussi redessiné en organique (GroundPainter, juste au-dessus du sol) ;
+## les bords qu'il dessine lui-même (règles "painted") ne sont alors pas posés.
+## Renvoie les calques de bords (le dernier est le plus haut), vide si le tileset n'a pas de config.
+static func dress(ground: TileMapLayer, painted := false) -> Array[TileMapLayer]:
 	var layers: Array[TileMapLayer] = []
 	var config := config_for(ground.tile_set)
 	if config.is_empty():
@@ -106,12 +110,17 @@ static func dress(ground: TileMapLayer) -> Array[TileMapLayer]:
 			if row > 0:
 				ground.set_cell(cell, ground.get_cell_source_id(cell), Vector2i(coords.x, row))
 
+	var index := ground.get_index()
+	var rules: Array = config.edge_rules
+	if painted and GroundPainter.paint(ground, config) != null:
+		index += 1
+		rules = rules.filter(func(rule: Dictionary) -> bool: return not rule.get("painted", false))
+
 	var masks := edge_masks()
 	var columns := int(config.columns)
-	var index := ground.get_index()
 	for set_index in config.edge_sets.size():
 		var edge_set: Dictionary = config.edge_sets[set_index]
-		var cell_masks := _edge_cell_masks(terrains, config.edge_rules, edge_set.name)
+		var cell_masks := _edge_cell_masks(terrains, rules, edge_set.name)
 		if cell_masks.is_empty():
 			continue
 		var layer := TileMapLayer.new()
@@ -139,6 +148,7 @@ static func publish_surface_mask(ground: TileMapLayer, outdoor: bool) -> void:
 	var tile_size := Vector2(ground.tile_set.tile_size)
 	var used := ground.get_used_rect()
 	RenderingServer.global_shader_parameter_set(&"surface_mask", ImageTexture.create_from_image(image))
+	RenderingServer.global_shader_parameter_set(&"surface_paint_on", 0.0)  # GroundPainter.publish_surface
 	RenderingServer.global_shader_parameter_set(&"surface_mask_rect",
 		Vector4(used.position.x * tile_size.x, used.position.y * tile_size.y, used.size.x * tile_size.x, used.size.y * tile_size.y))
 
