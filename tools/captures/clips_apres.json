@@ -1,0 +1,8 @@
+[
+{"name": "combat_nuit", "scene": "res://world/maps/chapel.tscn", "enemies": ["gardien_cloche"], "hour": 23, "seconds": 10.5},
+{"name": "foret_vent", "scene": "res://world/maps/forest.tscn", "at": [1072, 336], "hour": 11, "seconds": 10.5},
+{"name": "forge", "scene": "res://world/maps/village.tscn", "at": [860, 940], "hour": 10, "seconds": 13.5},
+{"name": "pluie", "scene": "res://world/maps/village.tscn", "at": [1180, 870], "hour": 21, "rain": 1.0, "wet": 0.6, "seconds": 10.5},
+{"name": "riviere_nuit", "scene": "res://world/maps/forest.tscn", "at": [310, 470], "hour": 23, "seconds": 10.5},
+{"name": "soiree", "scene": "res://world/maps/village.tscn", "at": [768, 560], "hour": 17.6, "time_scale": 24, "seconds": 12.5}
+]

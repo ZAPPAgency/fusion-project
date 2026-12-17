@@ -1,0 +1,4 @@
+[
+{"name": "avant_riviere", "scene": "res://world/maps/forest.tscn", "at": [310, 470], "seconds": 9.5},
+{"name": "avant_village", "scene": "res://world/maps/village.tscn", "at": [440, 560], "seconds": 9.5}
+]

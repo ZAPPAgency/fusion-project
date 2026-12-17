@@ -1,0 +1,14 @@
+[
+{"name": "village_vue", "scene": "res://world/maps/village.tscn", "wait": 3.5, "fit": true},
+{"name": "village_place", "scene": "res://world/maps/village.tscn", "wait": 3.5, "at": [496, 560]},
+{"name": "village_forge", "scene": "res://world/maps/village.tscn", "wait": 3.5, "at": [440, 560]},
+{"name": "village_mare", "scene": "res://world/maps/village.tscn", "wait": 3.5, "at": [590, 528]},
+{"name": "foret_vue", "scene": "res://world/maps/forest.tscn", "wait": 3.5, "fit": true},
+{"name": "foret_entree", "scene": "res://world/maps/forest.tscn", "wait": 3.5, "at": [816, 848]},
+{"name": "foret_pont", "scene": "res://world/maps/forest.tscn", "wait": 3.5, "at": [310, 470]},
+{"name": "foret_coeur", "scene": "res://world/maps/forest.tscn", "wait": 3.5, "at": [1072, 336]},
+{"name": "chapelle_vue", "scene": "res://world/maps/chapel.tscn", "wait": 3.5, "fit": true},
+{"name": "chapelle_cloche", "scene": "res://world/maps/chapel.tscn", "wait": 3.5, "at": [336, 260]},
+{"name": "combat_gobelins", "scene": "res://world/maps/village.tscn", "wait": 3.5, "enemies": ["gobelin_lancier", "squelette"]},
+{"name": "combat_boss", "scene": "res://world/maps/chapel.tscn", "wait": 3.5, "enemies": ["gardien_cloche"]}
+]
