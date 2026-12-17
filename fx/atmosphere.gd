@@ -28,15 +28,15 @@ const PRESETS := {
 	Preset.VILLAGE: {"outdoor": true, "canopy": false, "mist": 0.16, "front_mist": 0.09, "mist_color": Color(0.85, 0.9, 1.0), "shadows": 0.2, "shafts": 0.05,
 		"leaves": 8, "leaf_colors": [Color("7a5a2a"), Color("4f6a33")], "dust": 0, "sparkles": true,
 		"blur": Vector2(1.6, 1.0), "haze": 0.2, "haze_color": Color(0.32, 0.36, 0.48),
-		"critters": {Critter.Kind.LAPIN: 2}},
+		"critters": {Critter.Kind.LAPIN: 2}, "bird_flocks": 1},
 	Preset.FOREST: {"outdoor": true, "canopy": true, "mist": 0.2, "front_mist": 0.08, "mist_color": Color(0.72, 0.82, 1.0), "shadows": 0.26, "shafts": 0.14,
 		"leaves": 14, "leaf_colors": [Color("2f4a2a"), Color("5a4424")], "dust": 0, "sparkles": true,
 		"blur": Vector2(1.7, 1.1), "haze": 0.18, "haze_color": Color(0.22, 0.28, 0.42),
-		"critters": {Critter.Kind.ECUREUIL: 3, Critter.Kind.LAPIN: 2, Critter.Kind.DAIM: 1}},
+		"critters": {Critter.Kind.ECUREUIL: 3, Critter.Kind.LAPIN: 2, Critter.Kind.DAIM: 1}, "bird_flocks": 2},
 	Preset.CHAPEL: {"outdoor": false, "canopy": false, "mist": 0.14, "front_mist": 0.07, "mist_color": Color(0.78, 0.66, 1.0), "shadows": 0.0, "shafts": 0.12,
 		"leaves": 0, "leaf_colors": [], "dust": 18, "sparkles": false,
 		"blur": Vector2(1.2, 0.8), "haze": 0.14, "haze_color": Color(0.3, 0.24, 0.42),
-		"critters": {}},
+		"critters": {}, "bird_flocks": 0},
 }
 
 var preset := Preset.VILLAGE

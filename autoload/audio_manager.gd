@@ -69,6 +69,13 @@ func play_death() -> void:
 		return (_rng.randf_range(-1.0, 1.0) * 0.5 + sin(TAU * 55.0 * t) * 0.5) * exp(-t * 6.0), -8.0, true)
 
 
+## Envol d'un groupe d'oiseaux : froissement d'ailes, des battements rapides qui s'éloignent.
+func play_wings(volume_db := -14.0) -> void:
+	_play("wings", 0.6, func(t: float) -> float:
+		var beats := pow(maxf(0.0, sin(TAU * 17.0 * t)), 3.0) + 0.6 * pow(maxf(0.0, sin(TAU * 23.0 * t + 1.3)), 3.0)
+		return _rng.randf_range(-1.0, 1.0) * beats * exp(-t * 4.5) * 0.8, volume_db, true)
+
+
 func _play(sound_name: String, duration: float, wave: Callable, volume_db: float, low_pass := false) -> void:
 	if not _sounds.has(sound_name):
 		_sounds[sound_name] = _synthesize(duration, wave, low_pass)

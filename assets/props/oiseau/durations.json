@@ -1,0 +1,12 @@
+{
+	"sparrow_idle": [700, 160],
+	"sparrow_peck": [120, 90, 140, 120],
+	"sparrow_hop": [80, 80, 80],
+	"sparrow_takeoff": [60, 60, 60],
+	"sparrow_fly": [70, 60, 70, 60],
+	"tit_idle": [700, 160],
+	"tit_peck": [120, 90, 140, 120],
+	"tit_hop": [80, 80, 80],
+	"tit_takeoff": [60, 60, 60],
+	"tit_fly": [70, 60, 70, 60]
+}
