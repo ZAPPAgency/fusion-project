@@ -29,6 +29,15 @@ En combat : F1 change la difficulté, F2 calibre la latence.
 - **Menus** : survoler sélectionne, clic gauche choisit, clic droit revient en arrière.
 - **Combat** : clic sur une action puis sur un ennemi ; au bon moment, clic gauche pour attaquer ou parer, clic droit pour esquiver.
 
+## Pêche
+
+- **La canne** : Firmin le pêcheur, au bord de la mare du village, la donne à la première visite (`world/npc.gd`, `fisherman`). Ensuite, il rachète les poissons et ouvre le carnet de pêche.
+- **Pêcher** : avec la canne, un « ! » apparaît au bord de l'eau le plus proche (`world/fishing_spot.gd`). Espace (ou clic) lance la ligne vers le large ; l'ombre la plus proche du bouchon vient goûter l'appât. Le bouchon tremble d'abord (faux départs : ne pas tirer), puis plonge : Espace aussitôt pour ferrer. Le ferrage est jugé comme une attaque en combat (`TimingJudge`, calibration de latence comprise). Trop tôt ou trop tard, le poisson s'échappe. Échap ou un déplacement remonte la ligne. Partie de pêche : `world/fishing_session.gd` ; fenêtre de prise : `ui/catch_popup.gd`.
+- **Les poissons** : 8 espèces (`data/fish/*.tres`, classe `FishData`), communes à légendaires, avec les couleurs de rareté des cartes. Chaque espèce a ses lieux (`places`), ses moments de la journée (`hours`) et sa météo (`weather` : par tous les temps, plus fréquente ou seulement sous la pluie). Plus elle est rare, plus la fenêtre pour ferrer est courte (`bite_window_ms`), plus il y a de faux départs (`nibbles`), plus elle soigne et plus elle se vend cher. L'Ombre de lune (légendaire) ne nage que dans la rivière, la nuit, sous la pluie, et jamais deux à la fois.
+- **Dans l'eau** : chaque point d'eau (cases d'eau reliées ; un pont coupe la rivière) garde 3 à 6 silhouettes (`world/fish_pond.gd`, `world/fish.gd`), tirées selon le lieu, l'heure et la pluie (`world/fish_table.gd`). Elles nagent, fuient quand le héros marche tout près du bord, et sont remplacées 20 à 40 s après une prise ou une fuite. L'ombre (`fx/shaders/fish_shadow.gdshader`) n'apparaît que sur l'eau peinte, jamais dans les flaques de pluie ; elle ondule avec les vagues, s'estompe sous la pluie, et les poissons rares ont des paillettes dorées.
+- **Ce que deviennent les poissons** : ce sont des objets. Ils se mangent crus (menu Objets, en combat comme sur la carte), se revendent au pêcheur et sont notés dans l'onglet « Carnet de pêche » du menu (espèces vues, nombre pêché, où et quand les trouver). Ils portent déjà les valeurs de la future cuisine (groupe « Cuisine » de `FishData`, voir `docs/cuisine.md`).
+- **Graphismes** : silhouettes `assets/props/poisson` (`tools/aseprite/gen/poisson.lua`), canne et bouchon `assets/props/canne` (`tools/aseprite/gen/canne.lua`). La ligne est dessinée en code.
+
 ## Développement
 
 - Moteur : Godot 4.8 (GDScript).

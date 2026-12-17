@@ -8,6 +8,9 @@ extends Interactable
 @export var shop_stock: PackedStringArray = []  ## Marchand : objets et cartes en vente
 @export var shop_name := "SHOP_TITLE"
 @export var opens_forge := false  ## Forgeron : ouvre la forge (cartes et évolutions)
+## Pêcheur : à la première visite il donne la canne (ses `lines` le présentent), ensuite il
+## rachète les poissons et montre le carnet de pêche.
+@export var fisherman := false
 @export var robe_color := Color("6b4a8a")
 @export var hair_color := Color("d8d2c4")
 
@@ -18,6 +21,9 @@ func _ready() -> void:
 
 
 func interact(_player: Node2D) -> void:
+	if fisherman:
+		await _talk_fishing()
+		return
 	await Dialogue.say(speaker, lines)
 	if heals_party:
 		GameState.heal_party()
@@ -37,6 +43,29 @@ func interact(_player: Node2D) -> void:
 		var forge := ForgeMenu.new()
 		get_tree().current_scene.add_child(forge)
 		await forge.closed
+
+
+## Le pêcheur : la canne la première fois, puis revente des poissons ou carnet.
+func _talk_fishing() -> void:
+	if not GameState.has_key_item(GameState.FISHING_ROD):
+		await Dialogue.say(speaker, lines)
+		GameState.give_key_item(GameState.FISHING_ROD)
+		AudioManager.play_perfect()
+		await Dialogue.say("", ["FISHER_ROD_RECEIVED"])
+		await Dialogue.say(speaker, ["DLG_FISHER_HOWTO_1", "DLG_FISHER_HOWTO_2", "DLG_FISHER_HOWTO_3"])
+		return
+	match await Dialogue.choose(speaker, "DLG_FISHER_ASK", ["FISHER_SELL", "FISHER_LOG", "FISHER_BYE"]):
+		0:
+			var shop := ShopMenu.new()
+			shop.selling = true
+			shop.shop_name = "FISHER_SHOP_TITLE"
+			get_tree().current_scene.add_child(shop)
+			await shop.closed
+		1:
+			var menu := PauseMenu.new()
+			menu.open_fishing_log = true
+			get_tree().current_scene.add_child(menu)
+			await menu.closed
 
 
 func _draw() -> void:

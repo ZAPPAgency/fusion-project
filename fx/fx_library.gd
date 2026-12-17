@@ -29,6 +29,9 @@ const BURSTS := {
 	# Soin : étincelles vertes qui montent.
 	&"heal": {"amount": 16, "lifetime": 0.8, "speed": [15.0, 40.0], "gravity": -50.0, "spread": 60.0,
 		"size": [1.0, 2.0], "colors": [Color(1.5, 3.0, 1.5), Color(0.5, 1.5, 0.6, 0.0)], "light": Color(0.4, 1.0, 0.5)},
+	# Éclaboussure : gouttes d'eau claires qui retombent (bouchon, poisson qui mord).
+	&"splash": {"amount": 10, "lifetime": 0.45, "speed": [25.0, 60.0], "gravity": 180.0, "spread": 50.0,
+		"size": [1.0, 1.0], "colors": [Color(0.9, 0.97, 1.0, 0.9), Color(0.6, 0.78, 0.95, 0.0)], "light": Color()},
 	# Mort : les créatures de cendre partent en braises et en cendres.
 	&"ash": {"amount": 40, "lifetime": 1.3, "speed": [10.0, 50.0], "gravity": -40.0, "spread": 50.0,
 		"size": [1.0, 2.0], "colors": [Color(3.0, 1.4, 0.4), Color(0.6, 0.55, 0.5), Color(0.3, 0.3, 0.3, 0.0)], "light": Color(1.0, 0.45, 0.15)},

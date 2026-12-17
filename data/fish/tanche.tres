@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://data/fish_data.gd" id="1_fish"]
+
+[resource]
+script = ExtResource("1_fish")
+rarity = 1
+size = 1
+places = PackedStringArray("village")
+hours = 6
+weather = 0
+weight = 4.0
+bite_window_ms = 220.0
+nibbles = Vector2i(1, 2)
+swim_speed = 12.0
+sell_price = 30
+cook_hp = 25
+cook_attack = 0
+cook_defense = 3
+cook_speed = 0
+id = &"tanche"
+display_name = "FISH_TANCHE"
+description = "FISH_TANCHE_DESC"
+heal_amount = 40
+price = 0

@@ -1,0 +1,9 @@
+{
+	"rod_hold": [200],
+	"rod_cast": [160, 60, 200],
+	"rod_wait": [600, 600],
+	"rod_strike": [60, 250],
+	"bobber_float": [500, 500],
+	"bobber_nibble": [80, 120],
+	"bobber_plunge": [60, 80, 200]
+}

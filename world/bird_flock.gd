@@ -7,8 +7,7 @@ extends Node2D
 ## autre plus tard, en vol, ailleurs sur la rive (voir `arrive`).
 ##
 ## Les oiseaux ne se posent que sur la terre ferme, à une distance de l'eau où la rive peinte
-## (fx/shaders/ground_paint.gdshader, qui s'écarte jusqu'à 13 px du bord des cases) ne les
-## recouvre jamais. Le nœud est trié en Y avec ses oiseaux, parmi les autres objets de la carte.
+## ne les recouvre jamais (voir Shore). Le nœud est trié en Y avec ses oiseaux, parmi les autres objets de la carte.
 
 signal scattered
 
@@ -23,8 +22,6 @@ const LEAVE_DISTANCE := 420.0  ## Un oiseau parti à cette distance de la rive d
 const SHORE_MARGIN := 14.0  ## Distance minimale aux cases d'eau (la rive peinte bouge de 13 px)
 const SHORE_REACH := 34.0  ## Distance maximale : ils restent au bord de l'eau
 const WINGS_HEARD := 300.0  ## Au-delà, on n'entend pas l'envol
-## Terrains où ils se posent (pas l'eau, ni les murs, ni les ponts).
-const STAND_TERRAINS: Array[String] = ["herbe", "sous_bois", "terre", "chemin", "dalles"]
 
 var ground: TileMapLayer
 var avoid: Array[Rect2] = []  ## Zones à laisser libres (pied des objets), repère du parent
@@ -35,50 +32,7 @@ var _scattered := false
 var _rng := RandomNumberGenerator.new()
 
 
-## Points de rive de la carte : centre de chaque case de terre ferme voisine (4-voisinage)
-## d'une case d'eau, hors des zones `avoid`. [{"position": Vector2, "water": Vector2}], dans le
-## repère du parent du sol (celui des objets).
-static func shore_spots(map_ground: TileMapLayer, avoid_rects: Array[Rect2] = []) -> Array[Dictionary]:
-	var spots: Array[Dictionary] = []
-	var config := GroundDressing.config_for(map_ground.tile_set)
-	if config.is_empty():
-		return spots
-	var water: Array = config.get("water", [])
-	for cell in map_ground.get_used_cells():
-		if not STAND_TERRAINS.has(GroundDressing.terrain_at(map_ground, cell, config)):
-			continue
-		var toward := Vector2.ZERO
-		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			if water.has(GroundDressing.terrain_at(map_ground, cell + side, config)):
-				toward += Vector2(side)
-		if toward == Vector2.ZERO:
-			continue
-		var spot := map_ground.position + map_ground.map_to_local(cell)
-		if avoid_rects.any(func(rect: Rect2) -> bool: return rect.has_point(spot)):
-			continue
-		spots.append({"position": spot, "water": toward.normalized()})
-	return spots
-
-
-## Distance (pixels) entre `point` (repère du parent du sol) et la case d'eau la plus proche,
-## cherchée sur deux cases autour ; INF s'il n'y en a pas.
-static func distance_to_water(map_ground: TileMapLayer, config: Dictionary, point: Vector2) -> float:
-	var water: Array = config.get("water", [])
-	var tile := Vector2(map_ground.tile_set.tile_size)
-	var local := point - map_ground.position
-	var cell := map_ground.local_to_map(local)
-	var best := INF
-	for dy in range(-2, 3):
-		for dx in range(-2, 3):
-			var other := cell + Vector2i(dx, dy)
-			if not water.has(GroundDressing.terrain_at(map_ground, other, config)):
-				continue
-			var rect := Rect2(Vector2(other) * tile, tile)
-			best = minf(best, local.distance_to(local.clamp(rect.position, rect.end)))
-	return best
-
-
-## Groupe de `count` oiseaux autour du point de rive `spot` (voir `shore_spots`), pas encore
+## Groupe de `count` oiseaux autour du point de rive `spot` (voir `Shore.spots`), pas encore
 ## ajouté à la scène ; null s'il n'y a pas la place pour au moins deux oiseaux.
 static func create(map_ground: TileMapLayer, spot: Dictionary, count: int, avoid_rects: Array[Rect2] = []) -> BirdFlock:
 	var flock := BirdFlock.new()
@@ -122,9 +76,9 @@ func _ready() -> void:
 func can_stand(offset: Vector2) -> bool:
 	var point := position + offset
 	var cell := ground.local_to_map(point - ground.position)
-	if not STAND_TERRAINS.has(GroundDressing.terrain_at(ground, cell, _config)):
+	if not Shore.STAND_TERRAINS.has(GroundDressing.terrain_at(ground, cell, _config)):
 		return false
-	var distance := distance_to_water(ground, _config, point)
+	var distance := Shore.distance_to_water(ground, _config, point)
 	if distance < SHORE_MARGIN or distance > SHORE_REACH:
 		return false
 	return not avoid.any(func(rect: Rect2) -> bool: return rect.has_point(point))

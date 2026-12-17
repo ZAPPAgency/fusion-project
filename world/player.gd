@@ -233,6 +233,22 @@ func _update_highlight() -> void:
 			_highlighted.set_highlighted(true)
 
 
+## Tourne le héros vers la gauche (x < 0) ou la droite (x > 0), sans bouger (pêche).
+func face(x: float) -> void:
+	if absf(x) > 0.01:
+		_sprite.scale.x = signf(x) * absf(_sprite.scale.y)
+
+
+## Côté vers lequel regarde le héros : -1 à gauche, 1 à droite.
+func facing() -> float:
+	return signf(_sprite.scale.x) if _sprite.scale.x != 0.0 else 1.0
+
+
+## Taille du corps du héros en tête, à l'écran (pour placer ce qu'il tient en main).
+func hero_body_size() -> Vector2:
+	return _sprite.sprite_frames.get_meta("body_size", Vector2(20, 40)) * absf(_sprite.scale.y)
+
+
 func _animate(direction: Vector2) -> void:
 	_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")
 	if absf(direction.x) > 0.1:

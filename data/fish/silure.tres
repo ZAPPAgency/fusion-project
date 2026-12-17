@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://data/fish_data.gd" id="1_fish"]
+
+[resource]
+script = ExtResource("1_fish")
+rarity = 2
+size = 2
+places = PackedStringArray("forest")
+hours = 4
+weather = 0
+weight = 2.0
+bite_window_ms = 150.0
+nibbles = Vector2i(2, 3)
+swim_speed = 10.0
+sell_price = 100
+cook_hp = 40
+cook_attack = 0
+cook_defense = 6
+cook_speed = 0
+id = &"silure"
+display_name = "FISH_SILURE"
+description = "FISH_SILURE_DESC"
+heal_amount = 70
+price = 0

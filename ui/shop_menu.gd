@@ -1,12 +1,15 @@
 class_name ShopMenu
 extends CanvasLayer
 ## Boutique : liste des articles (objets et cartes) avec leur prix ; Espace pour acheter, Échap pour partir.
+## En mode revente (`selling`, chez le pêcheur) : les poissons du joueur et leur prix de
+## revente ; Espace en vend un.
 ## Utilisation : var shop := ShopMenu.new(); shop.stock = [...]; add_child(shop); await shop.closed
 
 signal closed
 
 var stock: PackedStringArray = []  ## Identifiants des objets / cartes en vente
 var shop_name := ""  ## Clé de traduction du titre
+var selling := false  ## Revente des poissons au lieu de l'achat
 
 var _list: VBoxContainer
 var _gold: Label
@@ -66,7 +69,7 @@ func _ready() -> void:
 	_details.custom_minimum_size = Vector2(320, 28)
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(_details)
-	box.add_child(UiTheme.label(tr("SHOP_HINT"), UiTheme.DIM))
+	box.add_child(UiTheme.label(tr("SHOP_SELL_HINT" if selling else "SHOP_HINT"), UiTheme.DIM))
 
 	_fill()
 	UiTheme.focus_first(_list)
@@ -75,12 +78,45 @@ func _ready() -> void:
 func _fill() -> void:
 	_gold.text = "%s : %d" % [tr("GOLD"), GameState.gold]
 	UiTheme.clear(_list)
+	if selling:
+		_fill_selling()
+		return
 	for loot_id in stock:
 		var loot: Resource = GameState.loot_data(loot_id)
 		var line := "%s   %d %s" % [tr(loot.display_name), loot.price, tr("GOLD_SHORT")]
 		var button := UiTheme.button(line, _buy.bind(StringName(loot_id)), GameState.gold >= loot.price)
 		button.focus_entered.connect(_describe.bind(loot))
 		_list.add_child(button)
+
+
+## Revente : un bouton par espèce de poisson possédée, de la plus rare à la plus commune.
+func _fill_selling() -> void:
+	var owned: Array[FishData] = []
+	for fish in FishTable.all():
+		if GameState.inventory.get(fish.id, 0) > 0:
+			owned.push_front(fish)
+	for fish in owned:
+		var line := "%s  x%d   +%d %s" % [tr(fish.display_name), GameState.inventory[fish.id], fish.sell_price, tr("GOLD_SHORT")]
+		var button := UiTheme.button(line, _sell.bind(fish.id))
+		button.add_theme_color_override("font_color", fish.rarity_color().lightened(0.3))
+		button.focus_entered.connect(_describe.bind(fish))
+		_list.add_child(button)
+	if owned.is_empty():
+		_list.add_child(UiTheme.label(tr("SHOP_NOTHING_TO_SELL"), UiTheme.DIM))
+		_details.text = ""
+
+
+func _sell(fish_id: StringName) -> void:
+	if not GameState.sell(fish_id):
+		return
+	AudioManager.play_perfect()
+	var focused_index := 0
+	for i in _list.get_child_count():
+		if _list.get_child(i).has_focus():
+			focused_index = i
+	_fill()
+	if _list.get_child_count() > 0 and _list.get_child(0) is Button:
+		_list.get_child(mini(focused_index, _list.get_child_count() - 1)).grab_focus()
 
 
 ## Détail de l'article sélectionné : effet, quantité déjà possédée, aperçu des cartes.
@@ -101,6 +137,8 @@ func _describe(loot: Resource) -> void:
 			effect = "+%d %s" % [loot.heal_amount, tr("HP_SHORT")]
 		if loot.ap_amount > 0:
 			effect = "+%d %s" % [loot.ap_amount, tr("AP_SHORT")]
+		if loot is FishData:
+			effect = "%s   %s" % [tr(CardData.RARITY_NAMES[loot.rarity]), tr("FISH_RAW_HEAL").format({"hp": loot.heal_amount})]
 	_details.text = "%s\n%s : %d" % [effect, tr("SHOP_OWNED"), owned]
 
 

@@ -85,7 +85,7 @@ func _update_flocks(around: Vector2) -> void:
 	if not _shore_ready:
 		_shore_ready = true
 		_avoid = GroundDecor.avoid_rects(objects)
-		_shore = BirdFlock.shore_spots(ground, _avoid)
+		_shore = Shore.spots(ground, _avoid)
 	if _shore.is_empty():
 		return
 	var settled: Array[BirdFlock] = []

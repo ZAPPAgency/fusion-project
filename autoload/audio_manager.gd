@@ -76,6 +76,19 @@ func play_wings(volume_db := -14.0) -> void:
 		return _rng.randf_range(-1.0, 1.0) * beats * exp(-t * 4.5) * 0.8, volume_db, true)
 
 
+## Ploc d'un bouchon ou d'un poisson : petite note qui descend, avec un souffle d'eau.
+func play_splash(volume_db := -12.0) -> void:
+	_play("splash", 0.25, func(t: float) -> float:
+		var drop := sin(TAU * (900.0 - t * 2400.0) * t) * exp(-t * 22.0) * 0.5
+		return drop + _rng.randf_range(-1.0, 1.0) * exp(-t * 14.0) * 0.35, volume_db, true)
+
+
+## Le bouchon tremble (un poisson goûte l'appât) : petit tic sec.
+func play_nibble() -> void:
+	_play("nibble", 0.05, func(t: float) -> float:
+		return sin(TAU * 1400.0 * t) * exp(-t * 90.0) * 0.5, -18.0)
+
+
 func _play(sound_name: String, duration: float, wave: Callable, volume_db: float, low_pass := false) -> void:
 	if not _sounds.has(sound_name):
 		_sounds[sound_name] = _synthesize(duration, wave, low_pass)
