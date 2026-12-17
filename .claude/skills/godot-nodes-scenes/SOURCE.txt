@@ -1,0 +1,4 @@
+Source: https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+Path: skills/godot/godot-nodes-scenes
+Commit: 70affc7 (copied 2026-12-17, unmodified)
+License: Apache-2.0 (see LICENSE, NOTICE)
