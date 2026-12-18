@@ -32,6 +32,7 @@ var _shore_ready := false
 var _flocks_started := false
 var _flock_timer := 0.0
 var _last_spot := Vector2.INF
+var _tile_config := {}
 
 
 func _ready() -> void:
@@ -143,18 +144,19 @@ func _on_flock_scattered() -> void:
 
 
 func _spawn(animal: Critter.Kind, around: Vector2) -> void:
-	var config := GroundDressing.config_for(ground.tile_set)
+	if _tile_config.is_empty():
+		_tile_config = GroundDressing.config_for(ground.tile_set)
 	for attempt in 12:
 		var angle := _rng.randf() * TAU
 		var spot := around + Vector2.from_angle(angle) * _rng.randf_range(SPAWN_DISTANCE.x, SPAWN_DISTANCE.y) * Vector2(1.0, 0.7)
-		if not area.has_point(spot):
-			continue
-		var terrain := GroundDressing.terrain_at(ground, ground.local_to_map(ground.to_local(spot)), config)
-		if not terrains.has(terrain):
+		if not area.has_point(spot) or not Critter.can_stand(animal, ground, _tile_config, terrains, spot):
 			continue
 		var critter := Critter.new()
 		critter.kind = animal
 		critter.area = area
+		critter.ground = ground
+		critter.terrains = terrains
+		critter.tile_config = _tile_config
 		critter.position = objects.to_local(spot)
 		objects.add_child(critter)
 		Reflection.attach(critter)
