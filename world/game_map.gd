@@ -9,12 +9,16 @@ extends Node2D
 ##     GroundPainter et GroundDecor)
 ##   Objects (Node2D, tri en Y) : arbres, maisons, PNJ, coffres, ennemis ; le joueur y est ajouté
 ##   Spawns (Node2D) : points d'arrivée (Marker2D) ; "start" = arrivée par défaut
-## Les points d'eau reçoivent des poissons (FishPond) et un coin de pêche (FishingSpot).
+## Les points d'eau reçoivent des poissons (FishPond) et un coin de pêche (FishingSpot) ; en forêt,
+## des feuilles tombent des feuillus et suivent le courant de la rivière (LeafFall, RiverFlow).
 
 @export var map_name := ""  ## Clé de traduction affichée en arrivant, ex. "MAP_FOREST"
 @export var ambience := Color(0.6, 0.64, 0.82)  ## Teinte de nuit (le jour, voir DayCycle)
 @export var fireflies := false  ## Lucioles (forêt)
 @export var atmosphere := Atmosphere.Preset.VILLAGE  ## Brume, nuages, particules du lieu (voir Atmosphere)
+## Sens du courant de la rivière : l'eau sort de la carte par ce bord (zéro = eau dormante).
+## Les feuilles tombées dans l'eau le suivent (RiverFlow, LeafFall).
+@export var river_downstream := Vector2.ZERO
 
 @onready var _ground: TileMapLayer = $Ground
 @onready var _objects: Node2D = $Objects
@@ -46,6 +50,7 @@ func _ready() -> void:
 	look.focus_node = player
 	_add_reflections(outdoor)
 	_add_critters(look.area)
+	_add_leaf_fall(look.area)
 	_add_fishing()
 	var tile_size := Vector2(_ground.tile_set.tile_size)
 	var used := _ground.get_used_rect()
@@ -192,6 +197,21 @@ func _add_critters(map_area: Rect2) -> void:
 	spawner.counts = counts
 	spawner.bird_flocks = flocks
 	add_child(spawner)
+
+
+## Feuilles que le vent détache des feuillus, au sol ou sur l'eau (avec le courant).
+func _add_leaf_fall(map_area: Rect2) -> void:
+	var rate: float = Atmosphere.PRESETS[atmosphere].get("fallen_leaves", 0)
+	if rate <= 0.0:
+		return
+	var leaf_fall := LeafFall.new()
+	leaf_fall.name = "ChuteDeFeuilles"
+	leaf_fall.objects = _objects
+	leaf_fall.ground = _ground
+	leaf_fall.area = map_area
+	leaf_fall.rate = rate
+	leaf_fall.flow = RiverFlow.build(_ground, river_downstream)
+	add_child(leaf_fall)
 
 
 ## Poissons dans les points d'eau (pas dans les flaques) et coin de pêche qui suit le héros
