@@ -102,7 +102,7 @@ Source : `assets/tilesets/valbrune_tiles.aseprite`, décrit par `valbrune_tiles.
 
 ### Eau, pluie et reflets
 
-- Météo : `autoload/weather.gd`. Dehors (village, forêt), des averses viennent et repartent toutes seules (durées en haut du fichier) ; sous la pluie le sol se mouille et les flaques grossissent, puis sèchent. F4 force la pluie. La pluie continue en combat.
+- Météo : `autoload/weather.gd`. Dehors (village, forêt), des averses espacées (4 à 8 min d'éclaircie) viennent et repartent toutes seules (durées en haut du fichier) ; sous la pluie le sol se mouille. Une courte averse ne fait que l'assombrir : les petites flaques apparaissent après une trentaine de secondes de pluie, à partir d'une humidité `PUDDLE_START` (`fx/shaders/surface.gdshaderinc`), puis sèchent. F4 force la pluie. La pluie continue en combat.
 - Eau : `fx/shaders/water.gdshader`, posé sur les tiles d'eau par `tools/build_tileset.gd` (vagues, paillettes de lune, ronds de pluie ; la lumière des lanternes suit les vagues).
 - Flaques et sol mouillé : `fx/shaders/puddles.gdshader`. Les flaques se forment sur les terrains `puddles` du `.json` du tileset (terre, chemins, dalles), jamais à l'intérieur.
 - Reflets : `fx/reflection.gd`. Le joueur, les ennemis et les objets proches d'une eau ou d'un sol à flaques s'y reflètent, retournés et ondulants. Un objet dessiné en code doit avoir `draw_body(canvas)` pour avoir un reflet.

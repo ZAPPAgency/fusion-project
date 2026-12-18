@@ -52,15 +52,21 @@ float puddle_ground(vec2 world) {
 	return texture(surface_mask, (world - surface_mask_rect.xy) / surface_mask_rect.zw).g;
 }
 
+// Humidité du sol à partir de laquelle les flaques apparaissent : en dessous, le sol est
+// seulement assombri (une courte averse ne laisse pas de flaque).
+const float PUDDLE_START = 0.3;
+
 // Flaque (0 à 1) : des creux pris dans un bruit, qui se remplissent avec weather_wetness.
 // `ground` : sol propice (puddle_ground sur une carte, 1 partout en combat).
 float puddle_shape(vec2 world, float ground) {
-	if (weather_wetness <= 0.001 || ground <= 0.001) {
+	float fill = (weather_wetness - PUDDLE_START) / (1.0 - PUDDLE_START);
+	if (fill <= 0.0 || ground <= 0.001) {
 		return 0.0;
 	}
-	float n = s_noise(world / vec2(52.0, 30.0)) * 0.65 + s_noise(world / 15.0 + 9.1) * 0.35;
+	float n = s_noise(world / vec2(26.0, 15.0)) * 0.65 + s_noise(world / 8.0 + 9.1) * 0.35;
 	float level = ground * (0.3 + n * 0.8);
-	float threshold = 1.04 - weather_wetness * 0.4;  // trempé : environ un tiers du sol propice
+	// Dès fill > 0, les creux les plus profonds se remplissent (petits points d'eau), puis s'étendent.
+	float threshold = 1.02 - fill * 0.12;  // trempé : environ un dixième du sol propice, en petites flaques
 	return smoothstep(threshold, threshold + 0.035, level);
 }
 

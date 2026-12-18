@@ -1,6 +1,7 @@
 extends Node
-## Météo des cartes extérieures : des averses commencent et s'arrêtent d'elles-mêmes ; sous la
-## pluie, le sol se mouille et les flaques grossissent, puis elles sèchent lentement.
+## Météo des cartes extérieures : des averses espacées commencent et s'arrêtent d'elles-mêmes ;
+## sous la pluie, le sol se mouille. Une courte averse ne fait que l'assombrir : les flaques ne se
+## forment qu'après une trentaine de secondes de pluie, puis elles sèchent lentement.
 ## F4 lance ou arrête la pluie (pour tester). L'état continue pendant les combats.
 ##
 ## Les shaders lisent l'état dans les paramètres globaux (project.godot, section shader_globals) :
@@ -9,11 +10,11 @@ extends Node
 
 signal raining_changed(raining: bool)
 
-const CLEAR_TIME := Vector2(70.0, 150.0)  ## Durée d'une éclaircie (secondes, min et max)
-const RAIN_TIME := Vector2(60.0, 120.0)  ## Durée d'une averse
-const FIRST_RAIN := 45.0  ## Première averse peu après le début de la partie
+const CLEAR_TIME := Vector2(240.0, 480.0)  ## Durée d'une éclaircie (secondes, min et max)
+const RAIN_TIME := Vector2(60.0, 150.0)  ## Durée d'une averse
+const FIRST_RAIN := 150.0  ## Première averse quelques minutes après le début de la partie
 const FADE_TIME := 6.0  ## La pluie met ce temps à atteindre sa force (ou à cesser)
-const FILL_TIME := 40.0  ## Pluie continue pour que les flaques soient pleines
+const FILL_TIME := 100.0  ## Pluie continue pour que le sol soit trempé et les flaques pleines
 const DRY_TIME := 120.0  ## Temps pour qu'elles sèchent complètement
 
 var raining := false
