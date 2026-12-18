@@ -55,6 +55,24 @@ static func distance_to_water(ground: TileMapLayer, config: Dictionary, point: V
 	return best
 
 
+## Vrai si `local` (repère du sol) est sur une des cases `cells` (Vector2i → true), à au moins
+## `margin` pixels du bord de toute case qui n'en fait pas partie (la rive).
+static func clear_of_banks(cells: Dictionary, tile: Vector2, local: Vector2, margin: float) -> bool:
+	var cell := Vector2i((local / tile).floor())
+	if not cells.has(cell):
+		return false
+	var inside := local - Vector2(cell) * tile
+	if inside.x < margin and not cells.has(cell + Vector2i.LEFT):
+		return false
+	if inside.x > tile.x - margin and not cells.has(cell + Vector2i.RIGHT):
+		return false
+	if inside.y < margin and not cells.has(cell + Vector2i.UP):
+		return false
+	if inside.y > tile.y - margin and not cells.has(cell + Vector2i.DOWN):
+		return false
+	return true
+
+
 ## Vrai si `point` est sur une case d'eau.
 static func is_water(ground: TileMapLayer, config: Dictionary, point: Vector2) -> bool:
 	var cell := ground.local_to_map(point - ground.position)

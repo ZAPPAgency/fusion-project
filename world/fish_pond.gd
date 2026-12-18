@@ -75,20 +75,7 @@ func fishes() -> Array[Fish]:
 ## Vrai si un poisson peut nager en `point` (repère du point d'eau = celui des objets) :
 ## sur une de ses cases, pas trop près d'une case de terre.
 func can_swim(point: Vector2) -> bool:
-	var local := point - ground.position
-	var cell := Vector2i((local / _tile).floor())
-	if not _cell_set.has(cell):
-		return false
-	var inside := local - Vector2(cell) * _tile
-	if inside.x < EDGE_MARGIN and not _cell_set.has(cell + Vector2i.LEFT):
-		return false
-	if inside.x > _tile.x - EDGE_MARGIN and not _cell_set.has(cell + Vector2i.RIGHT):
-		return false
-	if inside.y < EDGE_MARGIN and not _cell_set.has(cell + Vector2i.UP):
-		return false
-	if inside.y > _tile.y - EDGE_MARGIN and not _cell_set.has(cell + Vector2i.DOWN):
-		return false
-	return true
+	return Shore.clear_of_banks(_cell_set, _tile, point - ground.position, EDGE_MARGIN)
 
 
 ## Trajet en ligne droite tout entier dans l'eau.
